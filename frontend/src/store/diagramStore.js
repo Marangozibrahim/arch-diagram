@@ -8,6 +8,12 @@ function snapshot(nodes, edges) {
   return { nodes: JSON.parse(JSON.stringify(nodes)), edges: JSON.parse(JSON.stringify(edges)) };
 }
 
+function pushHistory(s) {
+  const h = s.history.slice(0, s.historyIndex + 1);
+  h.push(snapshot(s.nodes, s.edges));
+  return { history: h.slice(-MAX_HISTORY), historyIndex: Math.min(h.length - 1, MAX_HISTORY - 1) };
+}
+
 export const useDiagramStore = create((set, get) => ({
   diagramId: null,
   title: "Untitled Diagram",
@@ -36,8 +42,7 @@ export const useDiagramStore = create((set, get) => ({
         type: "syncEdge",
         data: { edge_type: "sync", label: "", description: "", properties: {} },
       };
-      const edges = [...s.edges, newEdge];
-      return { edges, isDirty: true };
+      return { ...pushHistory(s), edges: [...s.edges, newEdge], isDirty: true };
     }),
 
   applyAIResult: (generateResponse) => {
@@ -58,31 +63,28 @@ export const useDiagramStore = create((set, get) => ({
       label: e.label,
       data: { ...e },
     }));
-    set((s) => {
-      const h = s.history.slice(0, s.historyIndex + 1);
-      h.push(snapshot(s.nodes, s.edges));
-      return {
-        nodes: rfNodes,
-        edges: rfEdges,
-        isDirty: true,
-        history: h.slice(-MAX_HISTORY),
-        historyIndex: Math.min(h.length - 1, MAX_HISTORY - 1),
-      };
-    });
+    set((s) => ({
+      ...pushHistory(s),
+      nodes: rfNodes,
+      edges: rfEdges,
+      isDirty: true,
+    }));
     return rfNodes;
   },
 
   updateNode: (id, patch) =>
     set((s) => ({
+      ...pushHistory(s),
       nodes: s.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n)),
       isDirty: true,
     })),
 
   addNode: (node) =>
-    set((s) => ({ nodes: [...s.nodes, node], isDirty: true })),
+    set((s) => ({ ...pushHistory(s), nodes: [...s.nodes, node], isDirty: true })),
 
   deleteNode: (id) =>
     set((s) => ({
+      ...pushHistory(s),
       nodes: s.nodes.filter((n) => n.id !== id),
       edges: s.edges.filter((e) => e.source !== id && e.target !== id),
       isDirty: true,
