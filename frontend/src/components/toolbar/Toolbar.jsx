@@ -1,0 +1,69 @@
+import { Save, Undo, Redo, Cpu } from "lucide-react";
+import { useDiagram } from "../../hooks/useDiagram";
+import { useDiagramStore } from "../../store/diagramStore";
+import ExportMenu from "./ExportMenu";
+import DiagramPicker from "./DiagramPicker";
+
+export default function Toolbar() {
+  const { save } = useDiagram();
+  const title = useDiagramStore((s) => s.title);
+  const setTitle = useDiagramStore((s) => s.setTitle);
+  const isDirty = useDiagramStore((s) => s.isDirty);
+  const undo = useDiagramStore((s) => s.undo);
+  const redo = useDiagramStore((s) => s.redo);
+  const historyIndex = useDiagramStore((s) => s.historyIndex);
+  const history = useDiagramStore((s) => s.history);
+
+  return (
+    <div className="h-12 bg-white border-b border-gray-200 flex items-center px-4 gap-3 shrink-0">
+      <div className="flex items-center gap-2 mr-2">
+        <Cpu size={18} className="text-blue-500" />
+        <span className="font-semibold text-gray-800 text-sm">ArchDiagram</span>
+      </div>
+
+      <input
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className="border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-none text-sm text-gray-700 bg-transparent px-1 py-0.5 w-48 transition-colors"
+        placeholder="Untitled Diagram"
+      />
+
+      {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-orange-400" title="Unsaved changes" />}
+
+      <div className="h-5 w-px bg-gray-200" />
+
+      <button
+        onClick={undo}
+        disabled={historyIndex < 0}
+        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+        title="Undo"
+      >
+        <Undo size={14} />
+      </button>
+      <button
+        onClick={redo}
+        disabled={historyIndex >= history.length - 1}
+        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+        title="Redo"
+      >
+        <Redo size={14} />
+      </button>
+
+      <div className="h-5 w-px bg-gray-200" />
+
+      <DiagramPicker />
+
+      <button
+        onClick={save}
+        className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+      >
+        <Save size={14} />
+        Save
+      </button>
+
+      <div className="ml-auto">
+        <ExportMenu />
+      </div>
+    </div>
+  );
+}
