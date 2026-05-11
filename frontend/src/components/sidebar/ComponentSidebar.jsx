@@ -13,19 +13,19 @@ export default function ComponentSidebar() {
     return (
       <button
         onClick={toggleSidebar}
-        className="bg-white border-r border-gray-200 w-8 flex items-center justify-center hover:bg-gray-50 transition-colors shrink-0"
+        className="bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 w-8 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shrink-0"
         title="Open component library"
       >
-        <ChevronLeft size={16} className="text-gray-400 rotate-180" />
+        <ChevronLeft size={16} className="text-gray-400 dark:text-gray-500 rotate-180" />
       </button>
     );
   }
 
   return (
-    <div className="w-52 bg-white border-r border-gray-200 flex flex-col shrink-0 h-full">
-      <div className="flex items-center justify-between px-3 py-3 border-b border-gray-100">
-        <h2 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">Components</h2>
-        <button onClick={toggleSidebar} className="p-1 rounded hover:bg-gray-100 text-gray-400">
+    <div className="w-52 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col shrink-0 h-full">
+      <div className="flex items-center justify-between px-3 py-3 border-b border-gray-100 dark:border-gray-700">
+        <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Components</h2>
+        <button onClick={toggleSidebar} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500">
           <ChevronLeft size={14} />
         </button>
       </div>
@@ -40,10 +40,10 @@ export default function ComponentSidebar() {
                 className="w-full flex items-center justify-between px-1 mb-1.5 text-left"
                 onClick={() => setCollapsed((p) => ({ ...p, [category]: !p[category] }))}
               >
-                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{category}</span>
+                <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">{category}</span>
                 <ChevronLeft
                   size={10}
-                  className={`text-gray-300 transition-transform ${isCollapsed ? "rotate-90" : "-rotate-90"}`}
+                  className={`text-gray-300 dark:text-gray-600 transition-transform ${isCollapsed ? "rotate-90" : "-rotate-90"}`}
                 />
               </button>
               {!isCollapsed && (

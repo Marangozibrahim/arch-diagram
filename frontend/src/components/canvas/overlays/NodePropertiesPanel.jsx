@@ -19,20 +19,20 @@ export default function NodePropertiesPanel() {
     updateNode(selectedNodeId, { properties: { ...data.properties, [key]: value } });
 
   return (
-    <div className="absolute right-0 top-0 h-full w-72 bg-white border-l border-gray-200 shadow-lg z-10 flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-        <h3 className="font-semibold text-gray-800 text-sm">Properties</h3>
+    <div className="absolute right-0 top-0 h-full w-72 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-lg z-10 flex flex-col">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+        <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-sm">Properties</h3>
         <div className="flex gap-1">
           <button
             onClick={() => { deleteNode(selectedNodeId); setSelectedNode(null); }}
-            className="p-1.5 rounded hover:bg-red-50 hover:text-red-600 text-gray-400 transition-colors"
+            className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 text-gray-400 dark:text-gray-500 transition-colors"
             title="Delete node"
           >
             <Trash2 size={14} />
           </button>
           <button
             onClick={() => setSelectedNode(null)}
-            className="p-1.5 rounded hover:bg-gray-100 text-gray-400 transition-colors"
+            className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500 transition-colors"
           >
             <X size={14} />
           </button>
@@ -41,18 +41,18 @@ export default function NodePropertiesPanel() {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">Label</label>
+          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Label</label>
           <input
-            className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
+            className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             value={data.label || ""}
             onChange={(e) => handleField("label", e.target.value)}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-500 mb-1">Description</label>
+          <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Description</label>
           <textarea
-            className="w-full border border-gray-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none"
+            className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 resize-none bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             rows={3}
             value={data.description || ""}
             onChange={(e) => handleField("description", e.target.value)}
@@ -61,13 +61,13 @@ export default function NodePropertiesPanel() {
 
         {Object.keys(data.properties || {}).length > 0 && (
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-2">Properties</label>
+            <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Properties</label>
             <div className="space-y-2">
               {Object.entries(data.properties).map(([key, val]) => (
                 <div key={key} className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500 w-24 shrink-0 truncate">{key}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400 w-24 shrink-0 truncate">{key}</span>
                   <input
-                    className="flex-1 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-300"
+                    className="flex-1 border border-gray-200 dark:border-gray-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-300 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
                     value={String(val)}
                     onChange={(e) => handleProp(key, e.target.value)}
                   />

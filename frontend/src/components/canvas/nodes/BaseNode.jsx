@@ -25,8 +25,8 @@ export default function BaseNode({ data, selected }) {
       `}
       onDoubleClick={() => setSelectedNode(data.id)}
     >
-      <Handle type="target" position={Position.Top} className="!bg-gray-400" />
-      <Handle type="target" position={Position.Left} className="!bg-gray-400" />
+      <Handle type="target" position={Position.Top} className="!bg-gray-400 dark:!bg-gray-500" />
+      <Handle type="target" position={Position.Left} className="!bg-gray-400 dark:!bg-gray-500" />
 
       <div className="px-3 pt-2.5 pb-1">
         <div className="flex items-center justify-between mb-1.5">
@@ -35,7 +35,7 @@ export default function BaseNode({ data, selected }) {
             className="opacity-0 group-hover:opacity-100 hover:opacity-100 p-0.5 rounded hover:bg-white/60 transition-opacity"
             onClick={(e) => { e.stopPropagation(); setSelectedNode(data.id); }}
           >
-            <Pencil size={11} className="text-gray-500" />
+            <Pencil size={11} className="text-gray-500 dark:text-gray-400" />
           </button>
         </div>
 
@@ -43,18 +43,18 @@ export default function BaseNode({ data, selected }) {
           <div className={`shrink-0 ${colors.icon}`}>
             <Icon name={icon_type || meta.icon_type} size={22} />
           </div>
-          <span className="text-sm font-semibold text-gray-800 leading-tight truncate">{label}</span>
+          <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 leading-tight truncate">{label}</span>
         </div>
       </div>
 
       {propHint && (
-        <div className={`px-3 py-1 rounded-b-xl border-t ${colors.border} bg-white/50`}>
-          <span className="text-[11px] text-gray-500 truncate block">{propHint}</span>
+        <div className={`px-3 py-1 rounded-b-xl border-t ${colors.border} bg-white/50 dark:bg-black/20`}>
+          <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate block">{propHint}</span>
         </div>
       )}
 
-      <Handle type="source" position={Position.Bottom} className="!bg-gray-400" />
-      <Handle type="source" position={Position.Right} className="!bg-gray-400" />
+      <Handle type="source" position={Position.Bottom} className="!bg-gray-400 dark:!bg-gray-500" />
+      <Handle type="source" position={Position.Right} className="!bg-gray-400 dark:!bg-gray-500" />
     </div>
   );
 }

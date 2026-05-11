@@ -44,6 +44,14 @@ const EDGE_TYPES = {
   asyncEdge: AsyncEdge,
 };
 
+const COLOR_MAP = { blue: "#3b82f6", green: "#22c55e", yellow: "#eab308", orange: "#f97316", purple: "#a855f7", indigo: "#6366f1", sky: "#0ea5e9", slate: "#64748b", stone: "#78716c", teal: "#14b8a6", gray: "#6b7280", rose: "#f43f5e", amber: "#f59e0b" };
+
+function resolvedDark(theme) {
+  if (theme === "dark") return true;
+  if (theme === "light") return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 export default function DiagramCanvas() {
   const nodes = useDiagramStore((s) => s.nodes);
   const edges = useDiagramStore((s) => s.edges);
@@ -54,6 +62,9 @@ export default function DiagramCanvas() {
   const setViewport = useDiagramStore((s) => s.setViewport);
   const setSelectedNode = useUIStore((s) => s.setSelectedNode);
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
+  const theme = useUIStore((s) => s.theme);
+
+  const isDark = resolvedDark(theme);
 
   const reactFlowWrapper = useRef(null);
   const { screenToFlowPosition } = useReactFlow();
@@ -116,15 +127,14 @@ export default function DiagramCanvas() {
         onMoveEnd={(_, vp) => setViewport(vp)}
         fitView
         deleteKeyCode="Delete"
-        className="bg-gray-50"
+        className={isDark ? "bg-gray-950" : "bg-gray-50"}
       >
-        <Background gap={20} color="#e2e8f0" />
+        <Background gap={20} color={isDark ? "#1e293b" : "#e2e8f0"} />
         <Controls />
-        <MiniMap nodeColor={(n) => {
-          const meta = COMPONENT_TYPES[n.data?.type];
-          const colorMap = { blue: "#3b82f6", green: "#22c55e", yellow: "#eab308", orange: "#f97316", purple: "#a855f7", indigo: "#6366f1", sky: "#0ea5e9", slate: "#64748b", stone: "#78716c", teal: "#14b8a6", gray: "#6b7280", rose: "#f43f5e", amber: "#f59e0b" };
-          return colorMap[meta?.color] || "#94a3b8";
-        }} />
+        <MiniMap
+          style={isDark ? { backgroundColor: "#0f172a" } : undefined}
+          nodeColor={(n) => COLOR_MAP[COMPONENT_TYPES[n.data?.type]?.color] || "#94a3b8"}
+        />
       </ReactFlow>
       {selectedNodeId && <NodePropertiesPanel />}
     </div>

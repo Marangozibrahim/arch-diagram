@@ -36,22 +36,22 @@ export default function AIChatPanel() {
     return (
       <button
         onClick={toggleChat}
-        className="absolute right-0 top-1/2 -translate-y-1/2 bg-white border border-gray-200 rounded-l-lg px-2 py-4 shadow-sm hover:bg-gray-50 transition-colors z-10"
+        className="absolute right-0 top-1/2 -translate-y-1/2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-l-lg px-2 py-4 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors z-10"
         title="Open AI panel"
       >
-        <ChevronRight size={16} className="text-gray-500" />
+        <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />
       </button>
     );
   }
 
   return (
-    <div className="w-80 bg-white border-l border-gray-200 flex flex-col h-full shrink-0">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+    <div className="w-80 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <div>
-          <h2 className="text-sm font-semibold text-gray-800">AI Architect</h2>
-          <p className="text-xs text-gray-400">Describe your system</p>
+          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">AI Architect</h2>
+          <p className="text-xs text-gray-400 dark:text-gray-500">Describe your system</p>
         </div>
-        <button onClick={toggleChat} className="p-1 rounded hover:bg-gray-100 text-gray-400">
+        <button onClick={toggleChat} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500">
           <ChevronRight size={16} />
         </button>
       </div>
@@ -59,19 +59,19 @@ export default function AIChatPanel() {
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
         {chatHistory.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
               Describe a system architecture in plain English. Claude will generate a meaningful diagram.
             </p>
-            <p className="text-xs text-gray-300 mt-2">e.g. "E-commerce with API gateway, 3 services, PostgreSQL, Redis"</p>
+            <p className="text-xs text-gray-300 dark:text-gray-600 mt-2">e.g. "E-commerce with API gateway, 3 services, PostgreSQL, Redis"</p>
           </div>
         )}
         {chatHistory.map((msg) => <ChatMessage key={msg.id} message={msg} />)}
         {isGenerating && (
           <div className="flex gap-2 items-center">
-            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
               <LoadingSpinner size={12} />
             </div>
-            <div className="bg-gray-100 rounded-xl rounded-tl-sm px-3 py-2 text-sm text-gray-500 flex items-center gap-2">
+            <div className="bg-gray-100 dark:bg-gray-800 rounded-xl rounded-tl-sm px-3 py-2 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
               <LoadingSpinner size={12} /> Generating diagram...
             </div>
           </div>
@@ -79,8 +79,8 @@ export default function AIChatPanel() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="p-3 border-t border-gray-100 space-y-2">
-        <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer">
+      <div className="p-3 border-t border-gray-100 dark:border-gray-700 space-y-2">
+        <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 cursor-pointer">
           <input
             type="checkbox"
             checked={refineMode}
@@ -91,7 +91,7 @@ export default function AIChatPanel() {
         </label>
         <div className="flex gap-2">
           <textarea
-            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-300 placeholder-gray-300"
+            className="flex-1 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-300 placeholder-gray-300 dark:placeholder-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             rows={3}
             placeholder="Describe your architecture... (Ctrl+Enter to send)"
             value={prompt}
@@ -105,7 +105,7 @@ export default function AIChatPanel() {
             <button
               onClick={() => { setPrompt(lastPrompt); generate(lastPrompt, refineMode).catch(() => {}); }}
               disabled={isGenerating}
-              className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 disabled:opacity-50 transition-colors"
+              className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 disabled:opacity-50 transition-colors"
               title="Regenerate"
             >
               <RefreshCw size={14} />

@@ -31,21 +31,21 @@ export default function DiagramPicker() {
     <div className="relative" ref={ref}>
       <button
         onClick={handleOpen}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
       >
         <FolderOpen size={14} />
         Open
         <ChevronDown size={12} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50 w-64 max-h-64 overflow-y-auto">
+        <div className="absolute left-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50 w-64 max-h-64 overflow-y-auto">
           {diagrams.length === 0
-            ? <p className="px-3 py-2 text-sm text-gray-400">No saved diagrams</p>
+            ? <p className="px-3 py-2 text-sm text-gray-400 dark:text-gray-500">No saved diagrams</p>
             : diagrams.map((d) => (
                 <button
                   key={d.id}
                   onClick={() => { load(d.id); setOpen(false); }}
-                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 truncate text-gray-700"
+                  className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 truncate text-gray-700 dark:text-gray-300"
                 >
                   {d.title}
                 </button>

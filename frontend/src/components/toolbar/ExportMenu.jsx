@@ -25,19 +25,19 @@ export default function ExportMenu() {
       <button
         onClick={() => setOpen((p) => !p)}
         disabled={!diagramId || exportStatus === "loading"}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
       >
         {exportStatus === "loading" ? <LoadingSpinner size={14} /> : <Download size={14} />}
         Export
         <ChevronDown size={12} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50 w-36">
+        <div className="absolute right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50 w-36">
           {["json", "png", "svg"].map((fmt) => (
             <button
               key={fmt}
               onClick={() => handle(fmt)}
-              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 uppercase text-gray-700"
+              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 uppercase text-gray-700 dark:text-gray-300"
             >
               {fmt}
             </button>

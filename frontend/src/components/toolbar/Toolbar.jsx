@@ -3,6 +3,7 @@ import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import ExportMenu from "./ExportMenu";
 import DiagramPicker from "./DiagramPicker";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Toolbar() {
   const { save } = useDiagram();
@@ -15,27 +16,27 @@ export default function Toolbar() {
   const history = useDiagramStore((s) => s.history);
 
   return (
-    <div className="h-12 bg-white border-b border-gray-200 flex items-center px-4 gap-3 shrink-0">
+    <div className="h-12 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 flex items-center px-4 gap-3 shrink-0">
       <div className="flex items-center gap-2 mr-2">
         <Cpu size={18} className="text-blue-500" />
-        <span className="font-semibold text-gray-800 text-sm">ArchDiagram</span>
+        <span className="font-semibold text-gray-800 dark:text-gray-100 text-sm">ArchDiagram</span>
       </div>
 
       <input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        className="border-b border-transparent hover:border-gray-200 focus:border-blue-400 focus:outline-none text-sm text-gray-700 bg-transparent px-1 py-0.5 w-48 transition-colors"
+        className="border-b border-transparent hover:border-gray-200 dark:hover:border-gray-600 focus:border-blue-400 focus:outline-none text-sm text-gray-700 dark:text-gray-300 bg-transparent px-1 py-0.5 w-48 transition-colors"
         placeholder="Untitled Diagram"
       />
 
       {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-orange-400" title="Unsaved changes" />}
 
-      <div className="h-5 w-px bg-gray-200" />
+      <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
 
       <button
         onClick={undo}
         disabled={historyIndex < 0}
-        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+        className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400"
         title="Undo"
       >
         <Undo size={14} />
@@ -43,13 +44,13 @@ export default function Toolbar() {
       <button
         onClick={redo}
         disabled={historyIndex >= history.length - 1}
-        className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+        className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400"
         title="Redo"
       >
         <Redo size={14} />
       </button>
 
-      <div className="h-5 w-px bg-gray-200" />
+      <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
 
       <DiagramPicker />
 
@@ -61,7 +62,8 @@ export default function Toolbar() {
         Save
       </button>
 
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-1">
+        <ThemeToggle />
         <ExportMenu />
       </div>
     </div>
