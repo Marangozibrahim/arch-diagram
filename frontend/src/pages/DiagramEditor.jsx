@@ -14,22 +14,24 @@ function CanvasWithWS() {
   return <DiagramCanvas />;
 }
 
-function useCtrlS() {
+function useKeyboardShortcuts() {
   const { save } = useDiagram();
+  const undo = useDiagramStore((s) => s.undo);
+  const redo = useDiagramStore((s) => s.redo);
   useEffect(() => {
     const handler = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "s") {
-        e.preventDefault();
-        save();
-      }
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.key === "s") { e.preventDefault(); save(); }
+      else if (e.key === "z") { e.preventDefault(); undo(); }
+      else if (e.key === "y") { e.preventDefault(); redo(); }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [save]);
+  }, [save, undo, redo]);
 }
 
 export default function DiagramEditor() {
-  useCtrlS();
+  useKeyboardShortcuts();
   return (
     <div className="flex flex-col h-full w-full">
       <Toolbar />
