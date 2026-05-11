@@ -35,7 +35,7 @@ export default function Toolbar() {
 
       <button
         onClick={undo}
-        disabled={historyIndex < 0}
+        disabled={historyIndex <= 0}
         className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400"
         title="Undo"
       >
