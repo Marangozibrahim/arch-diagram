@@ -8,10 +8,12 @@ function snapshot(nodes, edges) {
   return { nodes: JSON.parse(JSON.stringify(nodes)), edges: JSON.parse(JSON.stringify(edges)) };
 }
 
-function pushHistory(s) {
-  const h = s.history.slice(0, s.historyIndex + 1);
-  h.push(snapshot(s.nodes, s.edges));
-  return { history: h.slice(-MAX_HISTORY), historyIndex: Math.min(h.length - 1, MAX_HISTORY - 1) };
+// history[historyIndex] = current state. Undo goes back, redo goes forward.
+function pushHistory(s, nextNodes, nextEdges) {
+  const base = s.history.slice(0, s.historyIndex + 1);
+  base.push(snapshot(nextNodes, nextEdges));
+  const trimmed = base.slice(-MAX_HISTORY);
+  return { history: trimmed, historyIndex: trimmed.length - 1 };
 }
 
 export const useDiagramStore = create((set, get) => ({
@@ -42,8 +44,12 @@ export const useDiagramStore = create((set, get) => ({
         type: "syncEdge",
         data: { edge_type: "sync", label: "", description: "", properties: {} },
       };
-      return { ...pushHistory(s), edges: [...s.edges, newEdge], isDirty: true };
+      const nextEdges = [...s.edges, newEdge];
+      return { ...pushHistory(s, s.nodes, nextEdges), edges: nextEdges, isDirty: true };
     }),
+
+  commitNodePositions: () =>
+    set((s) => ({ ...pushHistory(s, s.nodes, s.edges) })),
 
   applyAIResult: (generateResponse) => {
     const { nodes, edges, layout_hints } = generateResponse;
@@ -64,7 +70,7 @@ export const useDiagramStore = create((set, get) => ({
       data: { ...e },
     }));
     set((s) => ({
-      ...pushHistory(s),
+      ...pushHistory(s, rfNodes, rfEdges),
       nodes: rfNodes,
       edges: rfEdges,
       isDirty: true,
@@ -73,22 +79,23 @@ export const useDiagramStore = create((set, get) => ({
   },
 
   updateNode: (id, patch) =>
-    set((s) => ({
-      ...pushHistory(s),
-      nodes: s.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n)),
-      isDirty: true,
-    })),
+    set((s) => {
+      const nextNodes = s.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n));
+      return { ...pushHistory(s, nextNodes, s.edges), nodes: nextNodes, isDirty: true };
+    }),
 
   addNode: (node) =>
-    set((s) => ({ ...pushHistory(s), nodes: [...s.nodes, node], isDirty: true })),
+    set((s) => {
+      const nextNodes = [...s.nodes, node];
+      return { ...pushHistory(s, nextNodes, s.edges), nodes: nextNodes, isDirty: true };
+    }),
 
   deleteNode: (id) =>
-    set((s) => ({
-      ...pushHistory(s),
-      nodes: s.nodes.filter((n) => n.id !== id),
-      edges: s.edges.filter((e) => e.source !== id && e.target !== id),
-      isDirty: true,
-    })),
+    set((s) => {
+      const nextNodes = s.nodes.filter((n) => n.id !== id);
+      const nextEdges = s.edges.filter((e) => e.source !== id && e.target !== id);
+      return { ...pushHistory(s, nextNodes, nextEdges), nodes: nextNodes, edges: nextEdges, isDirty: true };
+    }),
 
   loadDiagram: (diagram) => {
     const { id, title, data } = diagram;
@@ -124,15 +131,17 @@ export const useDiagramStore = create((set, get) => ({
 
   undo: () =>
     set((s) => {
-      if (s.historyIndex < 0) return s;
-      const snap = s.history[s.historyIndex];
-      return { ...snap, historyIndex: s.historyIndex - 1, isDirty: true };
+      if (s.historyIndex <= 0) return s;
+      const idx = s.historyIndex - 1;
+      const snap = s.history[idx];
+      return { ...snap, historyIndex: idx, isDirty: true };
     }),
 
   redo: () =>
     set((s) => {
       if (s.historyIndex >= s.history.length - 1) return s;
-      const snap = s.history[s.historyIndex + 1];
-      return { ...snap, historyIndex: s.historyIndex + 1, isDirty: true };
+      const idx = s.historyIndex + 1;
+      const snap = s.history[idx];
+      return { ...snap, historyIndex: idx, isDirty: true };
     }),
 }));

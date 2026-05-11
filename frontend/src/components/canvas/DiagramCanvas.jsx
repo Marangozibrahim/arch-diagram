@@ -60,6 +60,7 @@ export default function DiagramCanvas() {
   const onConnect = useDiagramStore((s) => s.onConnect);
   const addNode = useDiagramStore((s) => s.addNode);
   const setViewport = useDiagramStore((s) => s.setViewport);
+  const commitNodePositions = useDiagramStore((s) => s.commitNodePositions);
   const setSelectedNode = useUIStore((s) => s.setSelectedNode);
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
   const theme = useUIStore((s) => s.theme);
@@ -124,6 +125,7 @@ export default function DiagramCanvas() {
         onPaneClick={onPaneClick}
         onDrop={onDrop}
         onDragOver={onDragOver}
+        onNodeDragStop={commitNodePositions}
         onMoveEnd={(_, vp) => setViewport(vp)}
         fitView
         deleteKeyCode="Delete"
