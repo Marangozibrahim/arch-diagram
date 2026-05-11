@@ -1,4 +1,4 @@
-import { Save, Undo, Redo, Cpu } from "lucide-react";
+import { Undo, Redo, Cpu } from "lucide-react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import ExportMenu from "./ExportMenu";
@@ -29,7 +29,10 @@ export default function Toolbar() {
         placeholder="Untitled Diagram"
       />
 
-      {isDirty && <span className="w-1.5 h-1.5 rounded-full bg-orange-400" title="Unsaved changes" />}
+      {isDirty
+        ? <button onClick={save} title="Unsaved changes — click or Ctrl+S to save" className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0" />
+        : <span className="w-2 h-2 rounded-full bg-gray-200 dark:bg-gray-700 shrink-0" title="Saved" />
+      }
 
       <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
 
@@ -53,14 +56,6 @@ export default function Toolbar() {
       <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
 
       <DiagramPicker />
-
-      <button
-        onClick={save}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
-      >
-        <Save size={14} />
-        Save
-      </button>
 
       <div className="ml-auto flex items-center gap-1">
         <ThemeToggle />
