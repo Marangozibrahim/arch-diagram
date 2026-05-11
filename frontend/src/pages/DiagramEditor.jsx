@@ -25,8 +25,8 @@ function useKeyboardShortcuts() {
       else if (e.key === "z") { e.preventDefault(); undo(); }
       else if (e.key === "y") { e.preventDefault(); redo(); }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", handler, true);
+    return () => window.removeEventListener("keydown", handler, true);
   }, [save, undo, redo]);
 }
 
