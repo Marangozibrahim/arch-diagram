@@ -23,8 +23,8 @@ export const useDiagramStore = create((set, get) => ({
   edges: [],
   viewport: { x: 0, y: 0, zoom: 1 },
   isDirty: false,
-  history: [],
-  historyIndex: -1,
+  history: [{ nodes: [], edges: [] }],
+  historyIndex: 0,
 
   setDiagramId: (id) => set({ diagramId: id }),
   setTitle: (title) => set({ title, isDirty: true }),
@@ -115,7 +115,7 @@ export const useDiagramStore = create((set, get) => ({
       label: e.label,
       data: { ...e },
     }));
-    set({ diagramId: id, title, nodes: rfNodes, edges: rfEdges, viewport: viewport || { x: 0, y: 0, zoom: 1 }, isDirty: false, history: [], historyIndex: -1 });
+    set({ diagramId: id, title, nodes: rfNodes, edges: rfEdges, viewport: viewport || { x: 0, y: 0, zoom: 1 }, isDirty: false, history: [{ nodes: rfNodes, edges: rfEdges }], historyIndex: 0 });
   },
 
   toDiagramData: () => {
