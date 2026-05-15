@@ -2,6 +2,7 @@ import { Undo, Redo, Cpu } from "lucide-react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import ExportMenu from "./ExportMenu";
+import ImportButton from "./ImportButton";
 import DiagramPicker from "./DiagramPicker";
 import ThemeToggle from "./ThemeToggle";
 
@@ -59,6 +60,7 @@ export default function Toolbar() {
 
       <div className="ml-auto flex items-center gap-1">
         <ThemeToggle />
+        <ImportButton />
         <ExportMenu />
       </div>
     </div>

@@ -137,6 +137,7 @@ export const useDiagramStore = create((set, get) => ({
     };
   },
 
+  markDirty: () => set({ isDirty: true }),
   markSaved: () => set({ isDirty: false }),
 
   undo: () =>
