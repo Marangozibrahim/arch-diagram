@@ -146,6 +146,7 @@ export default function DiagramCanvas() {
         deleteKeyCode="Delete"
         multiSelectionKeyCode="Shift"
         selectionOnDrag
+        selectionMode="partial"
         connectionRadius={60}
         selectionBoxStyle={{ border: "none", background: "transparent" }}
         proOptions={{ hideAttribution: true }}
