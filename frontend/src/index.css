@@ -17,3 +17,11 @@ html, body, #root {
   border: none !important;
   background: transparent !important;
 }
+
+/* Larger invisible hitbox on connection handles — visual dot unchanged */
+.react-flow__handle::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
