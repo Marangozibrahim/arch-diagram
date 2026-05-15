@@ -21,7 +21,7 @@ export const useDiagramStore = create((set, get) => ({
   title: "Untitled Diagram",
   nodes: [],
   edges: [],
-  viewport: { x: 0, y: 0, zoom: 1 },
+  viewport: { x: 0, y: 0, zoom: 0.6 },
   isDirty: false,
   history: [{ nodes: [], edges: [] }],
   historyIndex: 0,
