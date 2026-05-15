@@ -59,7 +59,7 @@ export const useDiagramStore = create((set, get) => ({
 
   applyAIResult: (generateResponse) => {
     const { nodes, edges, layout_hints } = generateResponse;
-    const positioned = applyLayout(nodes, edges, layout_hints?.direction || "LR");
+    const positioned = applyLayout(nodes, edges, layout_hints?.direction || "TB");
     const rfNodes = positioned.map((n) => ({
       id: n.id,
       type: `${n.type}Node`,

@@ -3,7 +3,7 @@ import dagre from "dagre";
 const NODE_WIDTH = 180;
 const NODE_HEIGHT = 90;
 
-export function tidyLayout(nodes, edges, direction = "LR") {
+export function tidyLayout(nodes, edges, direction = "TB") {
   if (!nodes.length) return nodes;
   const g = new dagre.graphlib.Graph();
   g.setDefaultEdgeLabel(() => ({}));
@@ -17,7 +17,7 @@ export function tidyLayout(nodes, edges, direction = "LR") {
   });
 }
 
-export function applyLayout(nodes, edges, direction = "LR") {
+export function applyLayout(nodes, edges, direction = "TB") {
   const allZero = nodes.every((n) => n.position?.x === 0 && n.position?.y === 0);
   if (!allZero) return nodes;
 
