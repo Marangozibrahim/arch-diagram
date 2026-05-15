@@ -66,7 +66,7 @@ export default function EdgePropertiesPanel() {
               onClick={() => handleTypeToggle("async")}
               className={`flex-1 py-1.5 font-medium transition-colors ${
                 isAsync
-                  ? "bg-orange-500 text-white"
+                  ? "bg-sky-500 text-white"
                   : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               }`}
             >

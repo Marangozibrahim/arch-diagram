@@ -35,7 +35,7 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
       <BaseEdge
         id={id}
         path={edgePath}
-        style={{ stroke: selected ? "#f97316" : "#fdba74", strokeWidth: selected ? 2 : 1.5, strokeDasharray: "6 3" }}
+        style={{ stroke: selected ? "#38bdf8" : "#7dd3fc", strokeWidth: selected ? 2 : 1.5, strokeDasharray: "6 3" }}
       />
       <EdgeLabelRenderer>
         <div
@@ -50,10 +50,10 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
               onKeyDown={onKeyDown}
-              className="border border-orange-400 rounded px-1.5 py-0.5 text-[10px] text-orange-800 shadow-sm outline-none w-28 text-center bg-orange-50"
+              className="border border-sky-400 rounded px-1.5 py-0.5 text-[10px] text-sky-800 shadow-sm outline-none w-28 text-center bg-sky-50"
             />
           ) : label ? (
-            <div className="bg-orange-50 border border-orange-200 text-orange-700 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
+            <div className="bg-sky-50 border border-sky-200 text-sky-700 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
               {label}
             </div>
           ) : null}
