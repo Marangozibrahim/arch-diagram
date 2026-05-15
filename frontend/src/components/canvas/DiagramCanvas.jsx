@@ -134,6 +134,7 @@ export default function DiagramCanvas() {
         deleteKeyCode="Delete"
         multiSelectionKeyCode="Shift"
         selectionOnDrag
+        selectionBoxStyle={{ border: "none", background: "transparent" }}
         proOptions={{ hideAttribution: true }}
         className={isDark ? "bg-gray-950" : "bg-gray-50"}
       >
