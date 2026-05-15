@@ -1,6 +1,6 @@
 import { applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
 import { create } from "zustand";
-import { applyLayout } from "../utils/layoutEngine";
+import { applyLayout, tidyLayout as runTidyLayout } from "../utils/layoutEngine";
 
 const MAX_HISTORY = 50;
 
@@ -259,6 +259,13 @@ export const useDiagramStore = create((set, get) => ({
         edges: nextEdges,
         isDirty: true,
       };
+    }),
+
+  tidyLayout: () =>
+    set((s) => {
+      if (!s.nodes.length) return s;
+      const positioned = runTidyLayout(s.nodes, s.edges);
+      return { ...pushHistory(s, positioned, s.edges), nodes: positioned, isDirty: true };
     }),
 
   markDirty: () => set({ isDirty: true }),

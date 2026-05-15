@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ReactFlowProvider } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import DiagramCanvas from "../components/canvas/DiagramCanvas";
 import AIChatPanel from "../components/chat/AIChatPanel";
 import ComponentSidebar from "../components/sidebar/ComponentSidebar";
@@ -23,8 +23,10 @@ function useKeyboardShortcuts() {
   const copySelected = useDiagramStore((s) => s.copySelected);
   const cutSelected = useDiagramStore((s) => s.cutSelected);
   const pasteClipboard = useDiagramStore((s) => s.pasteClipboard);
+  const tidyLayout = useDiagramStore((s) => s.tidyLayout);
   const diagramId = useDiagramStore((s) => s.diagramId);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
+  const { fitView } = useReactFlow();
   useEffect(() => {
     const handler = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -42,10 +44,15 @@ function useKeyboardShortcuts() {
       else if (!isEditing && e.key === "c") { e.preventDefault(); copySelected(); }
       else if (!isEditing && e.key === "x") { e.preventDefault(); cutSelected(); }
       else if (!isEditing && e.key === "v") { e.preventDefault(); pasteClipboard(); }
+      else if (!isEditing && e.shiftKey && e.key === "F") {
+        e.preventDefault();
+        tidyLayout();
+        setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50);
+      }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, diagramId, toggleHistory]);
+  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory]);
 }
 
 export default function DiagramEditor() {

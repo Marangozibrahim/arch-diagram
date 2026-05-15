@@ -1,4 +1,5 @@
-import { Undo, Redo, Cpu, History } from "lucide-react";
+import { Undo, Redo, Cpu, History, LayoutGrid } from "lucide-react";
+import { useReactFlow } from "@xyflow/react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
@@ -18,8 +19,11 @@ export default function Toolbar() {
   const redo = useDiagramStore((s) => s.redo);
   const historyIndex = useDiagramStore((s) => s.historyIndex);
   const history = useDiagramStore((s) => s.history);
+  const nodes = useDiagramStore((s) => s.nodes);
+  const tidyLayout = useDiagramStore((s) => s.tidyLayout);
   const isHistoryOpen = useUIStore((s) => s.isHistoryOpen);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
+  const { fitView } = useReactFlow();
 
   return (
     <>
@@ -58,6 +62,14 @@ export default function Toolbar() {
           title="Redo"
         >
           <Redo size={14} />
+        </button>
+        <button
+          onClick={() => { tidyLayout(); setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50); }}
+          disabled={!nodes.length}
+          className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400"
+          title="Tidy layout (Ctrl+Shift+F)"
+        >
+          <LayoutGrid size={14} />
         </button>
 
         <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
