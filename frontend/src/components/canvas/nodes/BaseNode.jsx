@@ -1,5 +1,4 @@
 import { Handle, Position } from "@xyflow/react";
-import { Pencil } from "lucide-react";
 import { COMPONENT_TYPES, COLOR_CLASSES } from "../../../utils/componentTypes";
 import Icon from "../../shared/Icon";
 import TypeBadge from "../../shared/TypeBadge";
@@ -29,14 +28,8 @@ export default function BaseNode({ data, selected }) {
       <Handle type="target" position={Position.Left} className="!bg-gray-400 dark:!bg-gray-500" />
 
       <div className="px-3 pt-2.5 pb-1">
-        <div className="flex items-center justify-between mb-1.5">
+        <div className="mb-1.5">
           <TypeBadge type={type} />
-          <button
-            className="opacity-0 group-hover:opacity-100 hover:opacity-100 p-0.5 rounded hover:bg-white/60 transition-opacity"
-            onClick={(e) => { e.stopPropagation(); setSelectedNode(data.id); }}
-          >
-            <Pencil size={11} className="text-gray-500 dark:text-gray-400" />
-          </button>
         </div>
 
         <div className="flex items-center gap-2">
