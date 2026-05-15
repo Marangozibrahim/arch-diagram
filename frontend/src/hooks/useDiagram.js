@@ -9,6 +9,7 @@ export function useDiagram() {
   const toDiagramData = useDiagramStore((s) => s.toDiagramData);
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const setDiagramId = useDiagramStore((s) => s.setDiagramId);
+  const setVersion = useDiagramStore((s) => s.setVersion);
   const isDirty = useDiagramStore((s) => s.isDirty);
   const markSaved = useDiagramStore((s) => s.markSaved);
   const { fitView, setViewport } = useReactFlow();
@@ -17,13 +18,15 @@ export function useDiagram() {
     if (!isDirty) return;
     const data = toDiagramData();
     if (diagramId) {
-      await updateDiagram(diagramId, { title, data });
+      const updated = await updateDiagram(diagramId, { title, data });
+      setVersion(updated.version);
     } else {
       const created = await createDiagram({ title, data });
       setDiagramId(created.id);
+      setVersion(created.version);
     }
     markSaved();
-  }, [isDirty, diagramId, title, toDiagramData, setDiagramId, markSaved]);
+  }, [isDirty, diagramId, title, toDiagramData, setDiagramId, setVersion, markSaved]);
 
   const load = useCallback(async (id) => {
     const diagram = await getDiagram(id);

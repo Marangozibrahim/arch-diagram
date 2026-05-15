@@ -28,6 +28,7 @@ export const useDiagramStore = create((set, get) => ({
   historyIndex: 0,
 
   setDiagramId: (id) => set({ diagramId: id }),
+  setVersion: (v) => set({ version: v }),
   setTitle: (title) => set({ title, isDirty: true }),
   setViewport: (viewport) => set({ viewport }),
 
