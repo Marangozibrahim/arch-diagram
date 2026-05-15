@@ -28,7 +28,7 @@ export default function EdgePropertiesPanel() {
   };
 
   return (
-    <div className="absolute right-0 top-0 h-full w-72 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-lg z-10 flex flex-col">
+    <div className="absolute right-0 top-0 h-full w-72 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 shadow-lg z-10 flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-sm">Edge Properties</h3>
         <div className="flex gap-1">
@@ -51,13 +51,13 @@ export default function EdgePropertiesPanel() {
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <div>
           <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-2">Type</label>
-          <div className="flex rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 text-xs">
+          <div className="flex rounded-lg overflow-hidden border border-gray-300 dark:border-gray-700 text-xs">
             <button
               onClick={() => handleTypeToggle("sync")}
               className={`flex-1 py-1.5 font-medium transition-colors ${
                 !isAsync
                   ? "bg-blue-500 text-white"
-                  : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
               }`}
             >
               Sync
@@ -67,7 +67,7 @@ export default function EdgePropertiesPanel() {
               className={`flex-1 py-1.5 font-medium transition-colors ${
                 isAsync
                   ? "bg-sky-500 text-white"
-                  : "bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
               }`}
             >
               Async
@@ -78,7 +78,7 @@ export default function EdgePropertiesPanel() {
         <div>
           <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Label</label>
           <input
-            className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+            className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             value={edge.label || ""}
             onChange={(e) => updateEdge(selectedEdgeId, { label: e.target.value })}
           />

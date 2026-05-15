@@ -19,7 +19,7 @@ export default function NodePropertiesPanel() {
     updateNode(selectedNodeId, { properties: { ...data.properties, [key]: value } });
 
   return (
-    <div className="absolute right-0 top-0 h-full w-72 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-lg z-10 flex flex-col">
+    <div className="absolute right-0 top-0 h-full w-72 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 shadow-lg z-10 flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-sm">Properties</h3>
         <div className="flex gap-1">
@@ -43,7 +43,7 @@ export default function NodePropertiesPanel() {
         <div>
           <label className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Label</label>
           <input
-            className="w-full border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+            className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             value={data.label || ""}
             onChange={(e) => handleField("label", e.target.value)}
           />
@@ -67,7 +67,7 @@ export default function NodePropertiesPanel() {
                 <div key={key} className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 dark:text-gray-400 w-24 shrink-0 truncate">{key}</span>
                   <input
-                    className="flex-1 border border-gray-200 dark:border-gray-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-300 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+                    className="flex-1 border border-gray-300 dark:border-gray-700 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-blue-400 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
                     value={String(val)}
                     onChange={(e) => handleProp(key, e.target.value)}
                   />

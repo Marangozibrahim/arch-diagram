@@ -13,7 +13,7 @@ export default function ComponentSidebar() {
     return (
       <button
         onClick={toggleSidebar}
-        className="bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 w-8 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors shrink-0"
+        className="bg-gray-50 dark:bg-gray-900 border-r border-gray-300 dark:border-gray-700 w-8 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors shrink-0"
         title="Open component library"
       >
         <ChevronLeft size={16} className="text-gray-400 dark:text-gray-500 rotate-180" />
@@ -22,7 +22,7 @@ export default function ComponentSidebar() {
   }
 
   return (
-    <div className="w-52 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 flex flex-col shrink-0 h-full">
+    <div className="w-52 bg-gray-50 dark:bg-gray-900 border-r border-gray-300 dark:border-gray-700 flex flex-col shrink-0 h-full">
       <div className="flex items-center justify-between px-3 py-3 border-b border-gray-100 dark:border-gray-700">
         <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Components</h2>
         <button onClick={toggleSidebar} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500">

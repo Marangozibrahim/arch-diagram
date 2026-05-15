@@ -146,11 +146,12 @@ export default function DiagramCanvas() {
         deleteKeyCode="Delete"
         multiSelectionKeyCode="Shift"
         selectionOnDrag
+        connectionRadius={60}
         selectionBoxStyle={{ border: "none", background: "transparent" }}
         proOptions={{ hideAttribution: true }}
-        className={isDark ? "bg-gray-950" : "bg-gray-50"}
+        className={isDark ? "bg-gray-950" : "bg-slate-200"}
       >
-        <Background gap={20} color={isDark ? "#1e293b" : "#e2e8f0"} />
+        <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
         <Controls />
         <MiniMap
           style={isDark ? { backgroundColor: "#0f172a" } : undefined}

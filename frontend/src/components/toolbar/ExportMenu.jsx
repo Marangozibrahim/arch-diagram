@@ -32,7 +32,7 @@ export default function ExportMenu() {
         <ChevronDown size={12} />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50 w-36">
+        <div className="absolute right-0 top-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50 w-36">
           {["json", "png", "svg"].map((fmt) => (
             <button
               key={fmt}

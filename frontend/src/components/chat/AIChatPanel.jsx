@@ -36,7 +36,7 @@ export default function AIChatPanel() {
     return (
       <button
         onClick={toggleChat}
-        className="absolute right-0 top-1/2 -translate-y-1/2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-l-lg px-2 py-4 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors z-10"
+        className="absolute right-0 top-1/2 -translate-y-1/2 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-l-lg px-2 py-4 shadow-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors z-10"
         title="Open AI panel"
       >
         <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />
@@ -45,7 +45,7 @@ export default function AIChatPanel() {
   }
 
   return (
-    <div className="w-80 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col h-full shrink-0">
+    <div className="w-80 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 flex flex-col h-full shrink-0">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <div>
           <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">AI Architect</h2>
@@ -91,7 +91,7 @@ export default function AIChatPanel() {
         </label>
         <div className="flex gap-2">
           <textarea
-            className="flex-1 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-300 placeholder-gray-300 dark:placeholder-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+            className="flex-1 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             rows={3}
             placeholder="Describe your architecture... (Ctrl+Enter to send)"
             value={prompt}

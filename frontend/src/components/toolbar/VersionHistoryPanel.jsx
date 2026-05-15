@@ -55,7 +55,7 @@ export default function VersionHistoryPanel() {
   };
 
   return (
-    <div className="fixed top-12 right-0 bottom-0 z-40 w-72 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col shadow-2xl">
+    <div className="fixed top-12 right-0 bottom-0 z-40 w-72 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 flex flex-col shadow-2xl">
       {/* Panel */}
       <div className="flex flex-col h-full">
         {/* Header */}
@@ -104,7 +104,7 @@ export default function VersionHistoryPanel() {
           {versions.map((v) => (
             <div
               key={v.id}
-              className="group flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className="group flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
