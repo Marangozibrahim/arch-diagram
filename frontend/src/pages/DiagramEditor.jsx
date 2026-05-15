@@ -6,6 +6,7 @@ import ComponentSidebar from "../components/sidebar/ComponentSidebar";
 import Toolbar from "../components/toolbar/Toolbar";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useDiagramStore } from "../store/diagramStore";
+import { useUIStore } from "../store/uiStore";
 import { useDiagram } from "../hooks/useDiagram";
 
 function CanvasWithWS() {
@@ -18,16 +19,19 @@ function useKeyboardShortcuts() {
   const { save } = useDiagram();
   const undo = useDiagramStore((s) => s.undo);
   const redo = useDiagramStore((s) => s.redo);
+  const diagramId = useDiagramStore((s) => s.diagramId);
+  const toggleHistory = useUIStore((s) => s.toggleHistory);
   useEffect(() => {
     const handler = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key === "s") { e.preventDefault(); save(); }
       else if (e.key === "z") { e.preventDefault(); undo(); }
       else if (e.key === "y") { e.preventDefault(); redo(); }
+      else if (e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo]);
+  }, [save, undo, redo, diagramId, toggleHistory]);
 }
 
 export default function DiagramEditor() {

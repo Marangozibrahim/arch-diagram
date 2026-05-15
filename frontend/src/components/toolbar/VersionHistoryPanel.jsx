@@ -55,12 +55,9 @@ export default function VersionHistoryPanel() {
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end" onClick={(e) => { if (e.target === e.currentTarget) toggleHistory(); }}>
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/20" onClick={toggleHistory} />
-
+    <div className="fixed top-12 right-0 bottom-0 z-40 w-72 bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col shadow-2xl">
       {/* Panel */}
-      <div className="relative z-10 w-72 h-full bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 flex flex-col shadow-2xl">
+      <div className="flex flex-col h-full">
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
           <div className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
