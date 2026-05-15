@@ -129,6 +129,7 @@ export default function DiagramCanvas() {
         onMoveEnd={(_, vp) => setViewport(vp)}
         fitView
         deleteKeyCode="Delete"
+        proOptions={{ hideAttribution: true }}
         className={isDark ? "bg-gray-950" : "bg-gray-50"}
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#e2e8f0"} />
