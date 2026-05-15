@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { History, X, RotateCcw, ChevronRight } from "lucide-react";
+import { History, X, RotateCcw } from "lucide-react";
 import { listVersions, getVersion } from "../../api/diagrams";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
@@ -17,6 +17,9 @@ export default function VersionHistoryPanel() {
   const { fitView } = useReactFlow();
   const diagramId = useDiagramStore((s) => s.diagramId);
   const currentVersion = useDiagramStore((s) => s.version);
+  const currentNodes = useDiagramStore((s) => s.nodes);
+  const currentEdges = useDiagramStore((s) => s.edges);
+  const isDirty = useDiagramStore((s) => s.isDirty);
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const markDirty = useDiagramStore((s) => s.markDirty);
   const title = useDiagramStore((s) => s.title);
@@ -69,17 +72,25 @@ export default function VersionHistoryPanel() {
           </button>
         </div>
 
-        {/* Current version badge */}
-        {currentVersion != null && (
-          <div className="px-4 py-2 bg-blue-50 dark:bg-blue-950/30 border-b border-blue-100 dark:border-blue-900 shrink-0">
-            <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-              Current: v{currentVersion}
-            </span>
-          </div>
-        )}
-
         {/* List */}
         <div className="flex-1 overflow-y-auto">
+          {/* Current save — always shown first */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-blue-100 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/30">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-blue-600 dark:text-blue-400">
+                  v{currentVersion ?? "—"} · Current
+                </span>
+                {isDirty && (
+                  <span className="text-xs text-orange-500 dark:text-orange-400">(unsaved changes)</span>
+                )}
+              </div>
+              <div className="text-xs text-blue-400 dark:text-blue-600 mt-0.5">
+                {currentNodes.length} nodes · {currentEdges.length} edges
+              </div>
+            </div>
+          </div>
+
           {loading && (
             <div className="flex items-center justify-center h-24 text-sm text-gray-400">Loading…</div>
           )}
@@ -89,7 +100,7 @@ export default function VersionHistoryPanel() {
           {!loading && !error && versions.length === 0 && (
             <div className="flex flex-col items-center justify-center h-32 gap-2 text-gray-400 dark:text-gray-600">
               <History size={24} />
-              <p className="text-xs">No saved versions yet.</p>
+              <p className="text-xs">No previous versions yet.</p>
               <p className="text-xs text-center px-6">Versions are created each time you save.</p>
             </div>
           )}
