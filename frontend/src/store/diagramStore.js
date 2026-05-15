@@ -26,6 +26,7 @@ export const useDiagramStore = create((set, get) => ({
   isDirty: false,
   history: [{ nodes: [], edges: [] }],
   historyIndex: 0,
+  clipboard: null, // { nodes, edges }
 
   setDiagramId: (id) => set({ diagramId: id }),
   setVersion: (v) => set({ version: v }),
@@ -155,6 +156,76 @@ export const useDiagramStore = create((set, get) => ({
 
   selectAll: () =>
     set((s) => ({ nodes: s.nodes.map((n) => ({ ...n, selected: true })) })),
+
+  copySelected: () =>
+    set((s) => {
+      const selectedNodes = s.nodes.filter((n) => n.selected);
+      if (!selectedNodes.length) return s;
+      const selectedIds = new Set(selectedNodes.map((n) => n.id));
+      const internalEdges = s.edges.filter(
+        (e) => selectedIds.has(e.source) && selectedIds.has(e.target)
+      );
+      return { clipboard: snapshot(selectedNodes, internalEdges) };
+    }),
+
+  cutSelected: () =>
+    set((s) => {
+      const selectedNodes = s.nodes.filter((n) => n.selected);
+      if (!selectedNodes.length) return s;
+      const selectedIds = new Set(selectedNodes.map((n) => n.id));
+      const internalEdges = s.edges.filter(
+        (e) => selectedIds.has(e.source) && selectedIds.has(e.target)
+      );
+      const nextNodes = s.nodes.filter((n) => !n.selected);
+      const nextEdges = s.edges.filter(
+        (e) => !selectedIds.has(e.source) && !selectedIds.has(e.target)
+      );
+      return {
+        clipboard: snapshot(selectedNodes, internalEdges),
+        ...pushHistory(s, nextNodes, nextEdges),
+        nodes: nextNodes,
+        edges: nextEdges,
+        isDirty: true,
+      };
+    }),
+
+  pasteClipboard: () =>
+    set((s) => {
+      if (!s.clipboard || !s.clipboard.nodes.length) return s;
+      const OFFSET = 20;
+      const idMap = new Map();
+      const newNodes = s.clipboard.nodes.map((n) => {
+        const newId = crypto.randomUUID();
+        idMap.set(n.id, newId);
+        return {
+          ...n,
+          id: newId,
+          position: { x: n.position.x + OFFSET, y: n.position.y + OFFSET },
+          selected: true,
+          data: { ...n.data, id: newId },
+        };
+      });
+      const newEdges = s.clipboard.edges.map((e) => ({
+        ...e,
+        id: crypto.randomUUID(),
+        source: idMap.get(e.source),
+        target: idMap.get(e.target),
+        selected: false,
+        data: { ...e.data },
+      }));
+      // deselect existing, add new
+      const nextNodes = [
+        ...s.nodes.map((n) => ({ ...n, selected: false })),
+        ...newNodes,
+      ];
+      const nextEdges = [...s.edges, ...newEdges];
+      return {
+        ...pushHistory(s, nextNodes, nextEdges),
+        nodes: nextNodes,
+        edges: nextEdges,
+        isDirty: true,
+      };
+    }),
 
   markDirty: () => set({ isDirty: true }),
   markSaved: () => set({ isDirty: false }),

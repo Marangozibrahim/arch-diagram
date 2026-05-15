@@ -20,6 +20,9 @@ function useKeyboardShortcuts() {
   const undo = useDiagramStore((s) => s.undo);
   const redo = useDiagramStore((s) => s.redo);
   const selectAll = useDiagramStore((s) => s.selectAll);
+  const copySelected = useDiagramStore((s) => s.copySelected);
+  const cutSelected = useDiagramStore((s) => s.cutSelected);
+  const pasteClipboard = useDiagramStore((s) => s.pasteClipboard);
   const diagramId = useDiagramStore((s) => s.diagramId);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
   useEffect(() => {
@@ -30,10 +33,13 @@ function useKeyboardShortcuts() {
       else if (e.key === "y") { e.preventDefault(); redo(); }
       else if (e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
       else if (e.key === "a") { e.preventDefault(); selectAll(); }
+      else if (e.key === "c") { e.preventDefault(); copySelected(); }
+      else if (e.key === "x") { e.preventDefault(); cutSelected(); }
+      else if (e.key === "v") { e.preventDefault(); pasteClipboard(); }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo, selectAll, diagramId, toggleHistory]);
+  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, diagramId, toggleHistory]);
 }
 
 export default function DiagramEditor() {
