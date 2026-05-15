@@ -15,7 +15,7 @@ export default function ThemeToggle() {
       title={isDark ? "Switch to light" : "Switch to dark"}
       className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
     >
-      {isDark ? <Sun size={14} /> : <Moon size={14} />}
+      {isDark ? <Moon size={14} /> : <Sun size={14} />}
     </button>
   );
 }
