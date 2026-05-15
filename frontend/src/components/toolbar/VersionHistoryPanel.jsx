@@ -37,7 +37,7 @@ export default function VersionHistoryPanel() {
       .then(setVersions)
       .catch(() => setError("Failed to load history."))
       .finally(() => setLoading(false));
-  }, [diagramId]);
+  }, [diagramId, currentVersion]);
 
   const restore = async (versionNum) => {
     setRestoring(versionNum);
