@@ -104,6 +104,8 @@ export default function DiagramCanvas() {
     [screenToFlowPosition, addNode]
   );
 
+  const selectedCount = nodes.filter((n) => n.selected).length;
+
   const onNodeClick = useCallback(
     (_, node) => setSelectedNode(node.id),
     [setSelectedNode]
@@ -126,9 +128,12 @@ export default function DiagramCanvas() {
         onDrop={onDrop}
         onDragOver={onDragOver}
         onNodeDragStop={commitNodePositions}
+        onSelectionDragStop={commitNodePositions}
         onMoveEnd={(_, vp) => setViewport(vp)}
         defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
         deleteKeyCode="Delete"
+        multiSelectionKeyCode="Shift"
+        selectionOnDrag
         proOptions={{ hideAttribution: true }}
         className={isDark ? "bg-gray-950" : "bg-gray-50"}
       >
@@ -139,7 +144,7 @@ export default function DiagramCanvas() {
           nodeColor={(n) => COLOR_MAP[COMPONENT_TYPES[n.data?.type]?.color] || "#94a3b8"}
         />
       </ReactFlow>
-      {selectedNodeId && <NodePropertiesPanel />}
+      {selectedNodeId && selectedCount === 1 && <NodePropertiesPanel />}
     </div>
   );
 }

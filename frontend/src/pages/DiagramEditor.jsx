@@ -19,6 +19,7 @@ function useKeyboardShortcuts() {
   const { save } = useDiagram();
   const undo = useDiagramStore((s) => s.undo);
   const redo = useDiagramStore((s) => s.redo);
+  const selectAll = useDiagramStore((s) => s.selectAll);
   const diagramId = useDiagramStore((s) => s.diagramId);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
   useEffect(() => {
@@ -28,10 +29,11 @@ function useKeyboardShortcuts() {
       else if (e.key === "z") { e.preventDefault(); undo(); }
       else if (e.key === "y") { e.preventDefault(); redo(); }
       else if (e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
+      else if (e.key === "a") { e.preventDefault(); selectAll(); }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo, diagramId, toggleHistory]);
+  }, [save, undo, redo, selectAll, diagramId, toggleHistory]);
 }
 
 export default function DiagramEditor() {

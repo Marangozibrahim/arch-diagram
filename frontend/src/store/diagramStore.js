@@ -139,6 +139,9 @@ export const useDiagramStore = create((set, get) => ({
     };
   },
 
+  selectAll: () =>
+    set((s) => ({ nodes: s.nodes.map((n) => ({ ...n, selected: true })) })),
+
   markDirty: () => set({ isDirty: true }),
   markSaved: () => set({ isDirty: false }),
 
