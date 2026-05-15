@@ -122,7 +122,14 @@ export const useDiagramStore = create((set, get) => ({
     const { nodes, edges, viewport } = get();
     return {
       nodes: nodes.map((n) => n.data),
-      edges: edges.map((e) => e.data),
+      edges: edges.map((e) => ({
+        ...e.data,
+        id: e.id,
+        source: e.source,
+        target: e.target,
+        sourceHandle: e.sourceHandle,
+        targetHandle: e.targetHandle,
+      })),
       viewport,
     };
   },
