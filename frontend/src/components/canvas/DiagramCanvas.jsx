@@ -128,8 +128,8 @@ export default function DiagramCanvas() {
         onNodeDragStop={commitNodePositions}
         onMoveEnd={(_, vp) => setViewport(vp)}
         fitView
-        fitViewOptions={{ maxZoom: 0.75 }}
-        defaultViewport={{ x: 0, y: 0, zoom: 0.6 }}
+        fitViewOptions={{ maxZoom: 0.9 }}
+        defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
         deleteKeyCode="Delete"
         proOptions={{ hideAttribution: true }}
         className={isDark ? "bg-gray-950" : "bg-gray-50"}
