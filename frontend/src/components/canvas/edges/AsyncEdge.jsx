@@ -48,7 +48,7 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
       />
       <EdgeLabelRenderer>
         <div
-          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
+          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16, zIndex: hovered || selected ? 50 : 1 }}
           className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
           onMouseEnter={() => setHovered(true)}
@@ -72,8 +72,8 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
               style={{ width: inputWidth }}
               className="border border-sky-400 dark:border-sky-500 rounded px-1.5 py-0.5 text-[10px] text-sky-800 dark:text-sky-200 shadow-sm outline-none text-center bg-sky-50 dark:bg-gray-800"
             />
-          ) : label && (hovered || selected) ? (
-            <div className="bg-sky-50 dark:bg-gray-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap">
+          ) : label ? (
+            <div className={`bg-sky-50 dark:bg-gray-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap transition-shadow ${hovered || selected ? "shadow-md ring-1 ring-sky-300 dark:ring-sky-600" : ""}`}>
               {label}
             </div>
           ) : null}

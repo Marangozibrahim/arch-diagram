@@ -44,7 +44,7 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
       <BaseEdge id={id} path={edgePath} style={{ stroke: selected ? "#3b82f6" : "#94a3b8", strokeWidth: selected ? 2 : 1.5 }} />
       <EdgeLabelRenderer>
         <div
-          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
+          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16, zIndex: hovered || selected ? 50 : 1 }}
           className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
           onMouseEnter={() => setHovered(true)}
@@ -68,8 +68,8 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
               style={{ width: inputWidth }}
               className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 dark:text-gray-200 shadow-sm outline-none text-center bg-white dark:bg-gray-800 dark:border-blue-500"
             />
-          ) : label && (hovered || selected) ? (
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap">
+          ) : label ? (
+            <div className={`bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap transition-shadow ${hovered || selected ? "shadow-md ring-1 ring-blue-300 dark:ring-blue-600 z-50" : ""}`}>
               {label}
             </div>
           ) : null}
