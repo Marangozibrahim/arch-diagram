@@ -28,14 +28,20 @@ function useKeyboardShortcuts() {
   useEffect(() => {
     const handler = (e) => {
       if (!(e.ctrlKey || e.metaKey)) return;
+      const tag = document.activeElement?.tagName;
+      const isEditing =
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        document.activeElement?.isContentEditable;
       if (e.key === "s") { e.preventDefault(); save(); }
-      else if (e.key === "z") { e.preventDefault(); undo(); }
-      else if (e.key === "y") { e.preventDefault(); redo(); }
-      else if (e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
-      else if (e.key === "a") { e.preventDefault(); selectAll(); }
-      else if (e.key === "c") { e.preventDefault(); copySelected(); }
-      else if (e.key === "x") { e.preventDefault(); cutSelected(); }
-      else if (e.key === "v") { e.preventDefault(); pasteClipboard(); }
+      else if (!isEditing && e.key === "z") { e.preventDefault(); undo(); }
+      else if (!isEditing && e.key === "y") { e.preventDefault(); redo(); }
+      else if (!isEditing && e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
+      else if (!isEditing && e.key === "a") { e.preventDefault(); selectAll(); }
+      else if (!isEditing && e.key === "c") { e.preventDefault(); copySelected(); }
+      else if (!isEditing && e.key === "x") { e.preventDefault(); cutSelected(); }
+      else if (!isEditing && e.key === "v") { e.preventDefault(); pasteClipboard(); }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
