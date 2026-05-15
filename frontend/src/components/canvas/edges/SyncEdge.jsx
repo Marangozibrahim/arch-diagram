@@ -8,10 +8,18 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef(null);
+  const sizerRef = useRef(null);
+  const [inputWidth, setInputWidth] = useState(60);
 
   useEffect(() => {
     if (editing) inputRef.current?.select();
   }, [editing]);
+
+  useEffect(() => {
+    if (editing && sizerRef.current) {
+      setInputWidth(Math.max(40, sizerRef.current.offsetWidth + 16));
+    }
+  }, [draft, editing]);
 
   const startEdit = useCallback((e) => {
     e.stopPropagation();
@@ -39,6 +47,14 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
           className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
         >
+          {/* hidden sizer mirrors input text to compute natural width */}
+          <span
+            ref={sizerRef}
+            className="absolute invisible whitespace-pre text-[10px] px-1.5"
+            aria-hidden
+          >
+            {draft || " "}
+          </span>
           {editing ? (
             <input
               ref={inputRef}
@@ -46,10 +62,11 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
               onKeyDown={onKeyDown}
-              className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 dark:text-gray-200 shadow-sm outline-none w-28 text-center bg-white dark:bg-gray-800 dark:border-blue-500"
+              style={{ width: inputWidth }}
+              className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 dark:text-gray-200 shadow-sm outline-none text-center bg-white dark:bg-gray-800 dark:border-blue-500"
             />
           ) : label ? (
-            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap">
               {label}
             </div>
           ) : null}
