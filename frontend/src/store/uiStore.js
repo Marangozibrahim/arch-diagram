@@ -4,6 +4,7 @@ const savedTheme = localStorage.getItem("theme") || "system";
 
 export const useUIStore = create((set) => ({
   selectedNodeId: null,
+  selectedEdgeId: null,
   chatHistory: [],
   isChatOpen: false,
   isSidebarOpen: true,
@@ -12,7 +13,8 @@ export const useUIStore = create((set) => ({
   exportStatus: "idle",
   theme: savedTheme,
 
-  setSelectedNode: (id) => set({ selectedNodeId: id }),
+  setSelectedNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
+  setSelectedEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
   toggleChat: () => set((s) => ({ isChatOpen: !s.isChatOpen })),
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
   toggleHistory: () => set((s) => ({ isHistoryOpen: !s.isHistoryOpen })),

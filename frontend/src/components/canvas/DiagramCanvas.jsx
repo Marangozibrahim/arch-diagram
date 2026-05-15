@@ -21,6 +21,7 @@ import MonitoringNode from "./nodes/MonitoringNode";
 import SyncEdge from "./edges/SyncEdge";
 import AsyncEdge from "./edges/AsyncEdge";
 import NodePropertiesPanel from "./overlays/NodePropertiesPanel";
+import EdgePropertiesPanel from "./overlays/EdgePropertiesPanel";
 
 // CRITICAL: defined outside component — stable reference prevents node remounts
 const NODE_TYPES = {
@@ -62,7 +63,9 @@ export default function DiagramCanvas() {
   const setViewport = useDiagramStore((s) => s.setViewport);
   const commitNodePositions = useDiagramStore((s) => s.commitNodePositions);
   const setSelectedNode = useUIStore((s) => s.setSelectedNode);
+  const setSelectedEdge = useUIStore((s) => s.setSelectedEdge);
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
+  const selectedEdgeId = useUIStore((s) => s.selectedEdgeId);
   const theme = useUIStore((s) => s.theme);
 
   const isDark = resolvedDark(theme);
@@ -111,7 +114,15 @@ export default function DiagramCanvas() {
     [setSelectedNode]
   );
 
-  const onPaneClick = useCallback(() => setSelectedNode(null), [setSelectedNode]);
+  const onEdgeClick = useCallback(
+    (_, edge) => setSelectedEdge(edge.id),
+    [setSelectedEdge]
+  );
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+    setSelectedEdge(null);
+  }, [setSelectedNode, setSelectedEdge]);
 
   return (
     <div className="relative flex-1 h-full" ref={reactFlowWrapper}>
@@ -124,6 +135,7 @@ export default function DiagramCanvas() {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onNodeClick={onNodeClick}
+        onEdgeClick={onEdgeClick}
         onPaneClick={onPaneClick}
         onDrop={onDrop}
         onDragOver={onDragOver}
@@ -146,6 +158,7 @@ export default function DiagramCanvas() {
         />
       </ReactFlow>
       {selectedNodeId && selectedCount === 1 && <NodePropertiesPanel />}
+      {selectedEdgeId && <EdgePropertiesPanel />}
     </div>
   );
 }

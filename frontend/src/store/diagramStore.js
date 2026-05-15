@@ -141,8 +141,14 @@ export const useDiagramStore = create((set, get) => ({
 
   updateEdge: (id, patch) =>
     set((s) => {
+      const { data: dataPatch, ...rfPatch } = patch;
+      // label lives at RF level AND inside data (backend reads data.label)
+      const mergedData = { ...dataPatch };
+      if ("label" in rfPatch) mergedData.label = rfPatch.label;
       const nextEdges = s.edges.map((e) =>
-        e.id === id ? { ...e, ...patch, data: { ...e.data, ...patch } } : e
+        e.id === id
+          ? { ...e, ...rfPatch, data: { ...e.data, ...mergedData } }
+          : e
       );
       return { ...pushHistory(s, s.nodes, nextEdges), edges: nextEdges, isDirty: true };
     }),
