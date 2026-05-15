@@ -193,6 +193,40 @@ export const useDiagramStore = create((set, get) => ({
     set((s) => {
       if (!s.clipboard || !s.clipboard.nodes.length) return s;
       const OFFSET = 20;
+
+      // Bounding box of clipboard nodes
+      const xs = s.clipboard.nodes.map((n) => n.position.x);
+      const ys = s.clipboard.nodes.map((n) => n.position.y);
+      const minX = Math.min(...xs);
+      const minY = Math.min(...ys);
+      const maxX = Math.max(...xs);
+      const maxY = Math.max(...ys);
+      const clipCx = (minX + maxX) / 2;
+      const clipCy = (minY + maxY) / 2;
+
+      // Visible flow-space center from stored viewport
+      const { x: vpX, y: vpY, zoom } = s.viewport;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const viewCx = (-vpX + w / 2) / zoom;
+      const viewCy = (-vpY + h / 2) / zoom;
+
+      // Visible flow-space bounds
+      const visW = w / zoom;
+      const visH = h / zoom;
+      const visLeft = (-vpX) / zoom;
+      const visRight = visLeft + visW;
+      const visTop = (-vpY) / zoom;
+      const visBottom = visTop + visH;
+
+      // Check if clipboard center is outside visible area
+      const outOfView =
+        clipCx < visLeft || clipCx > visRight || clipCy < visTop || clipCy > visBottom;
+
+      // If out of view, shift so clipboard center lands at view center; else apply offset
+      const dx = outOfView ? viewCx - clipCx : OFFSET;
+      const dy = outOfView ? viewCy - clipCy : OFFSET;
+
       const idMap = new Map();
       const newNodes = s.clipboard.nodes.map((n) => {
         const newId = crypto.randomUUID();
@@ -200,7 +234,7 @@ export const useDiagramStore = create((set, get) => ({
         return {
           ...n,
           id: newId,
-          position: { x: n.position.x + OFFSET, y: n.position.y + OFFSET },
+          position: { x: n.position.x + dx, y: n.position.y + dy },
           selected: true,
           data: { ...n.data, id: newId },
         };
