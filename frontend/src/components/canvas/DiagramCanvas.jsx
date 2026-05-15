@@ -127,8 +127,6 @@ export default function DiagramCanvas() {
         onDragOver={onDragOver}
         onNodeDragStop={commitNodePositions}
         onMoveEnd={(_, vp) => setViewport(vp)}
-        fitView
-        fitViewOptions={{ maxZoom: 0.9 }}
         defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
         deleteKeyCode="Delete"
         proOptions={{ hideAttribution: true }}

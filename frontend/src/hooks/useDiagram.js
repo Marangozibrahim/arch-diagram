@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useReactFlow } from "@xyflow/react";
 import { createDiagram, getDiagram, updateDiagram } from "../api/diagrams";
 import { useDiagramStore } from "../store/diagramStore";
 
@@ -9,6 +10,7 @@ export function useDiagram() {
   const loadDiagram = useDiagramStore((s) => s.loadDiagram);
   const setDiagramId = useDiagramStore((s) => s.setDiagramId);
   const markSaved = useDiagramStore((s) => s.markSaved);
+  const { fitView, setViewport } = useReactFlow();
 
   const save = useCallback(async () => {
     const data = toDiagramData();
@@ -24,7 +26,13 @@ export function useDiagram() {
   const load = useCallback(async (id) => {
     const diagram = await getDiagram(id);
     loadDiagram(diagram);
-  }, [loadDiagram]);
+    const vp = diagram.data?.viewport;
+    if (vp) {
+      setTimeout(() => setViewport({ x: vp.x, y: vp.y, zoom: vp.zoom }), 50);
+    } else {
+      setTimeout(() => fitView({ duration: 400, padding: 0.15, maxZoom: 0.9 }), 50);
+    }
+  }, [loadDiagram, fitView, setViewport]);
 
   return { save, load };
 }

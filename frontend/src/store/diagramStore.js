@@ -31,7 +31,10 @@ export const useDiagramStore = create((set, get) => ({
   setViewport: (viewport) => set({ viewport }),
 
   onNodesChange: (changes) =>
-    set((s) => ({ nodes: applyNodeChanges(changes, s.nodes), isDirty: true })),
+    set((s) => {
+      const dirty = changes.some((c) => c.type !== "dimensions" && c.type !== "select");
+      return { nodes: applyNodeChanges(changes, s.nodes), ...(dirty && { isDirty: true }) };
+    }),
 
   onEdgesChange: (changes) =>
     set((s) => ({ edges: applyEdgeChanges(changes, s.edges), isDirty: true })),
