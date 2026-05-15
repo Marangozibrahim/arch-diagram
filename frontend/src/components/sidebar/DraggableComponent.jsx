@@ -18,7 +18,7 @@ export default function DraggableComponent({ type, meta }) {
       <span className={`shrink-0 ${colors.icon}`}>
         <Icon name={meta.icon_type} size={14} />
       </span>
-      <span className="text-xs font-medium text-gray-800 truncate">{meta.label}</span>
+      <span className="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">{meta.label}</span>
     </div>
   );
 }
