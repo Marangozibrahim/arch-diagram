@@ -6,6 +6,7 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
   const [edgePath, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY });
   const updateEdge = useDiagramStore((s) => s.updateEdge);
   const [editing, setEditing] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef(null);
   const sizerRef = useRef(null);
@@ -50,6 +51,8 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
           style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
           className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
           {/* hidden sizer mirrors input text to compute natural width */}
           <span
@@ -69,7 +72,7 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
               style={{ width: inputWidth }}
               className="border border-sky-400 dark:border-sky-500 rounded px-1.5 py-0.5 text-[10px] text-sky-800 dark:text-sky-200 shadow-sm outline-none text-center bg-sky-50 dark:bg-gray-800"
             />
-          ) : label ? (
+          ) : label && (hovered || selected) ? (
             <div className="bg-sky-50 dark:bg-gray-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap">
               {label}
             </div>

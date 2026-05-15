@@ -6,6 +6,7 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
   const [edgePath, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY });
   const updateEdge = useDiagramStore((s) => s.updateEdge);
   const [editing, setEditing] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef(null);
   const sizerRef = useRef(null);
@@ -46,6 +47,8 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
           style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
           className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
         >
           {/* hidden sizer mirrors input text to compute natural width */}
           <span
@@ -65,7 +68,7 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
               style={{ width: inputWidth }}
               className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 dark:text-gray-200 shadow-sm outline-none text-center bg-white dark:bg-gray-800 dark:border-blue-500"
             />
-          ) : label ? (
+          ) : label && (hovered || selected) ? (
             <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap">
               {label}
             </div>
