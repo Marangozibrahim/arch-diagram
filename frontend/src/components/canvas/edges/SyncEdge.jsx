@@ -46,10 +46,10 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
               onKeyDown={onKeyDown}
-              className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 shadow-sm outline-none w-28 text-center bg-white"
+              className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 dark:text-gray-200 shadow-sm outline-none w-28 text-center bg-white dark:bg-gray-800 dark:border-blue-500"
             />
           ) : label ? (
-            <div className="bg-white border border-gray-200 text-gray-600 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
+            <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
               {label}
             </div>
           ) : null}
