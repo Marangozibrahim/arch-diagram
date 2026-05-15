@@ -121,7 +121,7 @@ export const useDiagramStore = create((set, get) => ({
   toDiagramData: () => {
     const { nodes, edges, viewport } = get();
     return {
-      nodes: nodes.map((n) => n.data),
+      nodes: nodes.map((n) => ({ ...n.data, position: n.position })),
       edges: edges.map((e) => ({
         ...e.data,
         id: e.id,
