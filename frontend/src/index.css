@@ -12,3 +12,8 @@ html, body, #root {
 .react-flow__node {
   font-family: inherit;
 }
+
+.react-flow__nodesselection-rect {
+  border: none !important;
+  background: transparent !important;
+}
