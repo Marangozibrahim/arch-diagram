@@ -35,8 +35,8 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
       <BaseEdge id={id} path={edgePath} style={{ stroke: selected ? "#3b82f6" : "#94a3b8", strokeWidth: selected ? 2 : 1.5 }} />
       <EdgeLabelRenderer>
         <div
-          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)` }}
-          className="absolute nodrag nopan pointer-events-auto"
+          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
+          className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
         >
           {editing ? (
@@ -48,15 +48,11 @@ export default function SyncEdge({ id, sourceX, sourceY, targetX, targetY, label
               onKeyDown={onKeyDown}
               className="border border-blue-400 rounded px-1.5 py-0.5 text-[10px] text-gray-700 shadow-sm outline-none w-28 text-center bg-white"
             />
-          ) : (
-            <div className={`px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none ${
-              label
-                ? "bg-white border border-gray-200 text-gray-600"
-                : "text-transparent border border-dashed border-gray-300 w-12 h-4 hover:border-gray-400"
-            }`}>
-              {label || " "}
+          ) : label ? (
+            <div className="bg-white border border-gray-200 text-gray-600 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
+              {label}
             </div>
-          )}
+          ) : null}
         </div>
       </EdgeLabelRenderer>
     </>

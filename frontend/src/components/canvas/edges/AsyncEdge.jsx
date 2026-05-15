@@ -39,8 +39,8 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
       />
       <EdgeLabelRenderer>
         <div
-          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)` }}
-          className="absolute nodrag nopan pointer-events-auto"
+          style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, minWidth: 24, minHeight: 16 }}
+          className="absolute nodrag nopan pointer-events-auto flex items-center justify-center"
           onDoubleClick={startEdit}
         >
           {editing ? (
@@ -52,15 +52,11 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
               onKeyDown={onKeyDown}
               className="border border-orange-400 rounded px-1.5 py-0.5 text-[10px] text-orange-800 shadow-sm outline-none w-28 text-center bg-orange-50"
             />
-          ) : (
-            <div className={`px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none ${
-              label
-                ? "bg-orange-50 border border-orange-200 text-orange-700"
-                : "text-transparent border border-dashed border-orange-200 w-12 h-4 hover:border-orange-400"
-            }`}>
-              {label || " "}
+          ) : label ? (
+            <div className="bg-orange-50 border border-orange-200 text-orange-700 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none">
+              {label}
             </div>
-          )}
+          ) : null}
         </div>
       </EdgeLabelRenderer>
     </>
