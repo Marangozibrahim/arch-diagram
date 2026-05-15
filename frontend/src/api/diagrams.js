@@ -17,3 +17,6 @@ export const deleteDiagram = (id) =>
 
 export const listVersions = (id) =>
   client.get(`/diagrams/${id}/versions`).then((r) => r.data);
+
+export const getVersion = (id, versionNum) =>
+  client.get(`/diagrams/${id}/versions/${versionNum}`).then((r) => r.data);

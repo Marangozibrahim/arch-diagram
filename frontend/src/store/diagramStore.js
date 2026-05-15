@@ -19,6 +19,7 @@ function pushHistory(s, nextNodes, nextEdges) {
 export const useDiagramStore = create((set, get) => ({
   diagramId: null,
   title: "Untitled Diagram",
+  version: null,
   nodes: [],
   edges: [],
   viewport: { x: 0, y: 0, zoom: 0.8 },
@@ -101,7 +102,7 @@ export const useDiagramStore = create((set, get) => ({
     }),
 
   loadDiagram: (diagram) => {
-    const { id, title, data } = diagram;
+    const { id, title, data, version = null } = diagram;
     const { nodes: rawNodes = [], edges: rawEdges = [], viewport } = data;
     const rfNodes = rawNodes.map((n) => ({
       id: n.id,
@@ -118,7 +119,7 @@ export const useDiagramStore = create((set, get) => ({
       label: e.label,
       data: { ...e },
     }));
-    set({ diagramId: id, title, nodes: rfNodes, edges: rfEdges, viewport: viewport || { x: 0, y: 0, zoom: 1 }, isDirty: false, history: [{ nodes: rfNodes, edges: rfEdges }], historyIndex: 0 });
+    set({ diagramId: id, title, version, nodes: rfNodes, edges: rfEdges, viewport: viewport || { x: 0, y: 0, zoom: 1 }, isDirty: false, history: [{ nodes: rfNodes, edges: rfEdges }], historyIndex: 0 });
   },
 
   toDiagramData: () => {
