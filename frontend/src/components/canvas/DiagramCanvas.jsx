@@ -216,10 +216,30 @@ export default function DiagramCanvas() {
         className={isDark ? "bg-gray-950" : "bg-slate-200"}
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
-        <Controls />
+        <Controls
+          style={
+            isDark
+              ? {
+                  backgroundColor: "#1e293b",
+                  borderColor: "#334155",
+                  boxShadow: "0 4px 6px -1px rgba(0,0,0,0.4)",
+                }
+              : undefined
+          }
+          className={isDark ? "react-flow-controls-dark" : ""}
+        />
         <MiniMap
-          style={isDark ? { backgroundColor: "#0f172a" } : undefined}
+          style={
+            isDark
+              ? {
+                  backgroundColor: "#0f172a",
+                  borderColor: "#334155",
+                  boxShadow: "0 4px 6px -1px rgba(0,0,0,0.4)",
+                }
+              : undefined
+          }
           nodeColor={(n) => COLOR_MAP[COMPONENT_TYPES[n.data?.type]?.color] || "#94a3b8"}
+          maskColor={isDark ? "rgba(0,0,0,0.6)" : undefined}
         />
       </ReactFlow>
       <RemoteCursors />
