@@ -83,7 +83,9 @@ export default function BaseNode({ data, selected }) {
               onBlur={commit}
               onKeyDown={onKeyDown}
               onClick={(e) => e.stopPropagation()}
-              className="flex-1 min-w-0 border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-sm font-semibold text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 outline-none shadow-sm"
+              onMouseDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="flex-1 min-w-0 border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-sm font-semibold text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 outline-none shadow-sm nodrag"
             />
           ) : (
             <span
@@ -107,7 +109,9 @@ export default function BaseNode({ data, selected }) {
               onBlur={commit}
               onKeyDown={onKeyDown}
               onClick={(e) => e.stopPropagation()}
-              className="w-full border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 outline-none shadow-sm"
+              onMouseDown={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              className="w-full border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 outline-none shadow-sm nodrag"
             />
           ) : (
             <span
