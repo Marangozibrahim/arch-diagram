@@ -13,7 +13,7 @@ export default function RemoteCursors() {
         return (
           <div
             key={sessionId}
-            className="absolute pointer-events-none z-50 flex items-center gap-1"
+            className="fixed pointer-events-none z-50 flex items-center gap-1"
             style={{ left: screen.x, top: screen.y }}
           >
             <svg width="14" height="18" viewBox="0 0 14 18" fill="none">
