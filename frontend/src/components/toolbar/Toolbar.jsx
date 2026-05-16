@@ -9,6 +9,7 @@ import DiagramPicker from "./DiagramPicker";
 import ThemeToggle from "./ThemeToggle";
 import VersionHistoryPanel from "./VersionHistoryPanel";
 import PresenceAvatars from "../collaboration/PresenceAvatars";
+import { useCollabStore } from "../../store/collaborationStore";
 
 export default function Toolbar() {
   const { save } = useDiagram();
@@ -24,6 +25,7 @@ export default function Toolbar() {
   const tidyLayout = useDiagramStore((s) => s.tidyLayout);
   const isHistoryOpen = useUIStore((s) => s.isHistoryOpen);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
+  const sendWs = useCollabStore((s) => s.sendWs);
   const { fitView } = useReactFlow();
 
   return (
@@ -65,7 +67,11 @@ export default function Toolbar() {
           <Redo size={14} />
         </button>
         <button
-          onClick={() => { tidyLayout(); setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50); }}
+          onClick={() => {
+            const positioned = tidyLayout();
+            if (positioned.length) sendWs?.("commit_positions", { nodes: positioned.map((n) => ({ id: n.id, position: n.position })) });
+            setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50);
+          }}
           disabled={!nodes.length}
           className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400"
           title="Tidy layout (Ctrl+Shift+F)"

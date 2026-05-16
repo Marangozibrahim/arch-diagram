@@ -10,6 +10,7 @@ import { useUIStore } from "../store/uiStore";
 import { useCollabStore } from "../store/collaborationStore";
 import { useDiagram } from "../hooks/useDiagram";
 
+
 function CanvasWithWS() {
   const diagramId = useDiagramStore((s) => s.diagramId);
   const setSendWs = useCollabStore((s) => s.setSendWs);
@@ -29,6 +30,7 @@ function useKeyboardShortcuts() {
   const tidyLayout = useDiagramStore((s) => s.tidyLayout);
   const diagramId = useDiagramStore((s) => s.diagramId);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
+  const sendWs = useCollabStore((s) => s.sendWs);
   const { fitView } = useReactFlow();
   useEffect(() => {
     const handler = (e) => {
@@ -49,13 +51,14 @@ function useKeyboardShortcuts() {
       else if (!isEditing && e.key === "v") { e.preventDefault(); pasteClipboard(); }
       else if (!isEditing && e.shiftKey && e.key === "F") {
         e.preventDefault();
-        tidyLayout();
+        const positioned = tidyLayout();
+        if (positioned.length) sendWs?.("commit_positions", { nodes: positioned.map((n) => ({ id: n.id, position: n.position })) });
         setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50);
       }
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory]);
+  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, sendWs]);
 }
 
 export default function DiagramEditor() {

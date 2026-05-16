@@ -266,12 +266,16 @@ export const useDiagramStore = create((set, get) => ({
       };
     }),
 
-  tidyLayout: () =>
+  tidyLayout: () => {
+    let result = [];
     set((s) => {
       if (!s.nodes.length) return s;
       const positioned = runTidyLayout(s.nodes, s.edges);
+      result = positioned;
       return { ...pushHistory(s, positioned, s.edges), nodes: positioned, isDirty: true };
-    }),
+    });
+    return result;
+  },
 
   // Remote-apply actions: no history push, no isDirty — prevent WS loop
   applyRemoteUpdateNode: (id, patch) =>
