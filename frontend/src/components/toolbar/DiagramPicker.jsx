@@ -7,6 +7,7 @@ export default function DiagramPicker() {
   const [open, setOpen] = useState(false);
   const [diagrams, setDiagrams] = useState([]);
   const ref = useRef(null);
+  const closeTimer = useRef(null);
   const { load } = useDiagram();
 
   const fetchDiagrams = async () => {
@@ -27,8 +28,16 @@ export default function DiagramPicker() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const handleMouseLeave = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), 200);
+  };
+
+  const handleMouseEnter = () => {
+    clearTimeout(closeTimer.current);
+  };
+
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
       <button
         onClick={handleOpen}
         className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
