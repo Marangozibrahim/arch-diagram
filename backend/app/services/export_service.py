@@ -21,14 +21,24 @@ async def render_diagram(
 
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-        page = await browser.new_page(viewport={"width": 1600, "height": 900})
+        page = await browser.new_page(viewport={"width": 3200, "height": 1800}, device_scale_factor=2)
         await page.goto(render_url, wait_until="networkidle", timeout=settings.EXPORT_TIMEOUT_SECONDS * 1000)
 
         if fmt == "png":
             data = await page.screenshot(full_page=False, type="png")
         elif fmt == "svg":
-            svg_html = await page.eval_on_selector(".react-flow", "el => el.outerHTML")
-            data = svg_html.encode()
+            import base64
+            png_bytes = await page.screenshot(full_page=False, type="png")
+            b64 = base64.b64encode(png_bytes).decode()
+            svg = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" '
+                f'xmlns:xlink="http://www.w3.org/1999/xlink" '
+                f'width="3200" height="1800">'
+                f'<image href="data:image/png;base64,{b64}" '
+                f'width="3200" height="1800"/>'
+                f'</svg>'
+            )
+            data = svg.encode()
         else:
             data = b""
 
