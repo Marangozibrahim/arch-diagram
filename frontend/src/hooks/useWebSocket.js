@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useDiagramStore } from "../store/diagramStore";
 import { useCollabStore } from "../store/collaborationStore";
 
@@ -66,11 +66,11 @@ export function useWebSocket(diagramId) {
     return () => ws.close();
   }, [diagramId]);
 
-  const send = (op, payload) => {
+  const send = useCallback((op, payload) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ op, payload }));
     }
-  };
+  }, []);
 
   return { send };
 }
