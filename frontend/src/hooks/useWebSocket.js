@@ -1,12 +1,22 @@
 import { useEffect, useRef } from "react";
 import { useDiagramStore } from "../store/diagramStore";
+import { useCollabStore } from "../store/collaborationStore";
 
 export function useWebSocket(diagramId) {
   const wsRef = useRef(null);
-  const updateNode = useDiagramStore((s) => s.updateNode);
-  const addNode = useDiagramStore((s) => s.addNode);
-  const deleteNode = useDiagramStore((s) => s.deleteNode);
-  const applyAIResult = useDiagramStore((s) => s.applyAIResult);
+
+  const applyRemoteUpdateNode      = useDiagramStore((s) => s.applyRemoteUpdateNode);
+  const applyRemoteAddNode         = useDiagramStore((s) => s.applyRemoteAddNode);
+  const applyRemoteDeleteNode      = useDiagramStore((s) => s.applyRemoteDeleteNode);
+  const applyRemoteAddEdge         = useDiagramStore((s) => s.applyRemoteAddEdge);
+  const applyRemoteUpdateEdge      = useDiagramStore((s) => s.applyRemoteUpdateEdge);
+  const applyRemoteDeleteEdge      = useDiagramStore((s) => s.applyRemoteDeleteEdge);
+  const applyRemoteCommitPositions = useDiagramStore((s) => s.applyRemoteCommitPositions);
+  const applyRemoteReplaceAll      = useDiagramStore((s) => s.applyRemoteReplaceAll);
+
+  const setMySession      = useCollabStore((s) => s.setMySession);
+  const applyPresence     = useCollabStore((s) => s.applyPresenceUpdate);
+  const applyRemoteCursor = useCollabStore((s) => s.applyRemoteCursor);
 
   useEffect(() => {
     if (!diagramId) return;
@@ -17,17 +27,38 @@ export function useWebSocket(diagramId) {
     ws.onmessage = (event) => {
       const msg = JSON.parse(event.data);
       switch (msg.op) {
+        case "session_assigned":
+          setMySession(msg.payload);
+          break;
+        case "presence_update":
+          applyPresence(msg.payload.sessions);
+          break;
+        case "cursor_move":
+          applyRemoteCursor(msg.session_id, msg.payload.x, msg.payload.y);
+          break;
         case "replace_all":
-          applyAIResult(msg.payload);
+          applyRemoteReplaceAll(msg.payload);
           break;
         case "update_node":
-          updateNode(msg.payload.id, msg.payload);
+          applyRemoteUpdateNode(msg.payload.id, msg.payload);
           break;
         case "add_node":
-          addNode(msg.payload);
+          applyRemoteAddNode(msg.payload);
           break;
         case "delete_node":
-          deleteNode(msg.payload.id);
+          applyRemoteDeleteNode(msg.payload.id);
+          break;
+        case "add_edge":
+          applyRemoteAddEdge(msg.payload);
+          break;
+        case "update_edge":
+          applyRemoteUpdateEdge(msg.payload.id, msg.payload);
+          break;
+        case "delete_edge":
+          applyRemoteDeleteEdge(msg.payload.id);
+          break;
+        case "commit_positions":
+          applyRemoteCommitPositions(msg.payload.nodes);
           break;
       }
     };
@@ -37,7 +68,7 @@ export function useWebSocket(diagramId) {
 
   const send = (op, payload) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: "patch", op, payload }));
+      wsRef.current.send(JSON.stringify({ op, payload }));
     }
   };
 

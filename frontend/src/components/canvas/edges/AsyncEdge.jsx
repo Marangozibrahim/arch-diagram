@@ -1,10 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { BaseEdge, EdgeLabelRenderer, getStraightPath } from "@xyflow/react";
 import { useDiagramStore } from "../../../store/diagramStore";
+import { useCollabStore } from "../../../store/collaborationStore";
 
 export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, label, selected }) {
   const [edgePath, labelX, labelY] = getStraightPath({ sourceX, sourceY, targetX, targetY });
   const updateEdge = useDiagramStore((s) => s.updateEdge);
+  const sendWs = useCollabStore((s) => s.sendWs);
   const [editing, setEditing] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [draft, setDraft] = useState("");
@@ -31,7 +33,8 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
   const commit = useCallback(() => {
     setEditing(false);
     updateEdge(id, { label: draft });
-  }, [id, draft, updateEdge]);
+    sendWs?.("update_edge", { id, label: draft });
+  }, [id, draft, updateEdge, sendWs]);
 
   const onKeyDown = useCallback((e) => {
     if (e.key === "Enter") { e.preventDefault(); commit(); }

@@ -4,6 +4,26 @@ import { applyLayout, tidyLayout as runTidyLayout } from "../utils/layoutEngine"
 
 const MAX_HISTORY = 50;
 
+function toReactFlowGraph(nodes, edges, layoutHints) {
+  const positioned = applyLayout(nodes, edges, layoutHints?.direction || "TB");
+  const rfNodes = positioned.map((n) => ({
+    id: n.id,
+    type: `${n.type}Node`,
+    position: n.position,
+    data: { ...n },
+  }));
+  const rfEdges = edges.map((e) => ({
+    id: e.id,
+    source: e.source,
+    target: e.target,
+    type: e.edge_type === "async" ? "asyncEdge" : "syncEdge",
+    animated: e.edge_type === "async",
+    label: e.label,
+    data: { ...e },
+  }));
+  return { rfNodes, rfEdges };
+}
+
 function snapshot(nodes, edges) {
   return { nodes: JSON.parse(JSON.stringify(nodes)), edges: JSON.parse(JSON.stringify(edges)) };
 }
@@ -42,11 +62,11 @@ export const useDiagramStore = create((set, get) => ({
   onEdgesChange: (changes) =>
     set((s) => ({ edges: applyEdgeChanges(changes, s.edges), isDirty: true })),
 
-  onConnect: (connection) =>
+  onConnect: (connection, edgeId = crypto.randomUUID()) =>
     set((s) => {
       const newEdge = {
         ...connection,
-        id: crypto.randomUUID(),
+        id: edgeId,
         type: "syncEdge",
         data: { edge_type: "sync", label: "", description: "", properties: {} },
       };
@@ -59,22 +79,7 @@ export const useDiagramStore = create((set, get) => ({
 
   applyAIResult: (generateResponse) => {
     const { nodes, edges, layout_hints } = generateResponse;
-    const positioned = applyLayout(nodes, edges, layout_hints?.direction || "TB");
-    const rfNodes = positioned.map((n) => ({
-      id: n.id,
-      type: `${n.type}Node`,
-      position: n.position,
-      data: { ...n },
-    }));
-    const rfEdges = edges.map((e) => ({
-      id: e.id,
-      source: e.source,
-      target: e.target,
-      type: e.edge_type === "async" ? "asyncEdge" : "syncEdge",
-      animated: e.edge_type === "async",
-      label: e.label,
-      data: { ...e },
-    }));
+    const { rfNodes, rfEdges } = toReactFlowGraph(nodes, edges, layout_hints);
     set((s) => ({
       ...pushHistory(s, rfNodes, rfEdges),
       nodes: rfNodes,
@@ -267,6 +272,53 @@ export const useDiagramStore = create((set, get) => ({
       const positioned = runTidyLayout(s.nodes, s.edges);
       return { ...pushHistory(s, positioned, s.edges), nodes: positioned, isDirty: true };
     }),
+
+  // Remote-apply actions: no history push, no isDirty — prevent WS loop
+  applyRemoteUpdateNode: (id, patch) =>
+    set((s) => ({
+      nodes: s.nodes.map((n) => (n.id === id ? { ...n, data: { ...n.data, ...patch } } : n)),
+    })),
+
+  applyRemoteAddNode: (node) =>
+    set((s) => ({ nodes: [...s.nodes, node] })),
+
+  applyRemoteDeleteNode: (id) =>
+    set((s) => ({
+      nodes: s.nodes.filter((n) => n.id !== id),
+      edges: s.edges.filter((e) => e.source !== id && e.target !== id),
+    })),
+
+  applyRemoteAddEdge: (edge) =>
+    set((s) => ({ edges: [...s.edges, edge] })),
+
+  applyRemoteUpdateEdge: (id, patch) =>
+    set((s) => {
+      const { data: dataPatch, ...rfPatch } = patch;
+      return {
+        edges: s.edges.map((e) =>
+          e.id === id
+            ? { ...e, ...rfPatch, data: { ...e.data, ...(dataPatch || {}) } }
+            : e
+        ),
+      };
+    }),
+
+  applyRemoteDeleteEdge: (id) =>
+    set((s) => ({ edges: s.edges.filter((e) => e.id !== id) })),
+
+  applyRemoteCommitPositions: (nodes) =>
+    set((s) => ({
+      nodes: s.nodes.map((n) => {
+        const remote = nodes.find((rn) => rn.id === n.id);
+        return remote ? { ...n, position: remote.position } : n;
+      }),
+    })),
+
+  applyRemoteReplaceAll: (generateResponse) => {
+    const { nodes, edges, layout_hints } = generateResponse;
+    const { rfNodes, rfEdges } = toReactFlowGraph(nodes, edges, layout_hints);
+    set({ nodes: rfNodes, edges: rfEdges });
+  },
 
   markDirty: () => set({ isDirty: true }),
   markSaved: () => set({ isDirty: false }),

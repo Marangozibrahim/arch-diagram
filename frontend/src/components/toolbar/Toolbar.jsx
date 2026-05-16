@@ -8,6 +8,7 @@ import ImportButton from "./ImportButton";
 import DiagramPicker from "./DiagramPicker";
 import ThemeToggle from "./ThemeToggle";
 import VersionHistoryPanel from "./VersionHistoryPanel";
+import PresenceAvatars from "../collaboration/PresenceAvatars";
 
 export default function Toolbar() {
   const { save } = useDiagram();
@@ -76,7 +77,8 @@ export default function Toolbar() {
 
         <DiagramPicker />
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-2">
+          <PresenceAvatars />
           <ThemeToggle />
           <button
             onClick={toggleHistory}

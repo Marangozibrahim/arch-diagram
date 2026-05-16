@@ -7,11 +7,14 @@ import Toolbar from "../components/toolbar/Toolbar";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useDiagramStore } from "../store/diagramStore";
 import { useUIStore } from "../store/uiStore";
+import { useCollabStore } from "../store/collaborationStore";
 import { useDiagram } from "../hooks/useDiagram";
 
 function CanvasWithWS() {
   const diagramId = useDiagramStore((s) => s.diagramId);
-  useWebSocket(diagramId);
+  const setSendWs = useCollabStore((s) => s.setSendWs);
+  const { send } = useWebSocket(diagramId);
+  useEffect(() => { setSendWs(send); }, [send]);
   return <DiagramCanvas />;
 }
 

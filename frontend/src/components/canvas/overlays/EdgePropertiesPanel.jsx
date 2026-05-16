@@ -1,6 +1,7 @@
 import { X, Trash2 } from "lucide-react";
 import { useDiagramStore } from "../../../store/diagramStore";
 import { useUIStore } from "../../../store/uiStore";
+import { useCollabStore } from "../../../store/collaborationStore";
 
 export default function EdgePropertiesPanel() {
   const selectedEdgeId = useUIStore((s) => s.selectedEdgeId);
@@ -8,6 +9,7 @@ export default function EdgePropertiesPanel() {
   const edges = useDiagramStore((s) => s.edges);
   const updateEdge = useDiagramStore((s) => s.updateEdge);
   const onEdgesChange = useDiagramStore((s) => s.onEdgesChange);
+  const sendWs = useCollabStore((s) => s.sendWs);
 
   const edge = edges.find((e) => e.id === selectedEdgeId);
   if (!edge) return null;
@@ -15,15 +17,23 @@ export default function EdgePropertiesPanel() {
   const isAsync = edge.type === "asyncEdge";
 
   const handleTypeToggle = (type) => {
-    updateEdge(selectedEdgeId, {
+    const patch = {
       type: type === "async" ? "asyncEdge" : "syncEdge",
       animated: type === "async",
       data: { ...edge.data, edge_type: type },
-    });
+    };
+    updateEdge(selectedEdgeId, patch);
+    sendWs?.("update_edge", { id: selectedEdgeId, ...patch });
+  };
+
+  const handleLabelChange = (value) => {
+    updateEdge(selectedEdgeId, { label: value });
+    sendWs?.("update_edge", { id: selectedEdgeId, label: value });
   };
 
   const handleDelete = () => {
     onEdgesChange([{ type: "remove", id: selectedEdgeId }]);
+    sendWs?.("delete_edge", { id: selectedEdgeId });
     setSelectedEdge(null);
   };
 
@@ -80,7 +90,7 @@ export default function EdgePropertiesPanel() {
           <input
             className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
             value={edge.label || ""}
-            onChange={(e) => updateEdge(selectedEdgeId, { label: e.target.value })}
+            onChange={(e) => handleLabelChange(e.target.value)}
           />
         </div>
       </div>

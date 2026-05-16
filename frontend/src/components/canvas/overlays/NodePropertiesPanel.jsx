@@ -1,6 +1,7 @@
 import { X, Trash2 } from "lucide-react";
 import { useDiagramStore } from "../../../store/diagramStore";
 import { useUIStore } from "../../../store/uiStore";
+import { useCollabStore } from "../../../store/collaborationStore";
 
 export default function NodePropertiesPanel() {
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
@@ -8,15 +9,22 @@ export default function NodePropertiesPanel() {
   const nodes = useDiagramStore((s) => s.nodes);
   const updateNode = useDiagramStore((s) => s.updateNode);
   const deleteNode = useDiagramStore((s) => s.deleteNode);
+  const sendWs = useCollabStore((s) => s.sendWs);
 
   const node = nodes.find((n) => n.id === selectedNodeId);
   if (!node) return null;
 
   const { data } = node;
 
-  const handleField = (field, value) => updateNode(selectedNodeId, { [field]: value });
-  const handleProp = (key, value) =>
-    updateNode(selectedNodeId, { properties: { ...data.properties, [key]: value } });
+  const handleField = (field, value) => {
+    updateNode(selectedNodeId, { [field]: value });
+    sendWs?.("update_node", { id: selectedNodeId, [field]: value });
+  };
+  const handleProp = (key, value) => {
+    const properties = { ...data.properties, [key]: value };
+    updateNode(selectedNodeId, { properties });
+    sendWs?.("update_node", { id: selectedNodeId, properties });
+  };
 
   return (
     <div className="absolute right-0 top-0 h-full w-72 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 shadow-lg z-10 flex flex-col">
@@ -24,7 +32,11 @@ export default function NodePropertiesPanel() {
         <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-sm">Properties</h3>
         <div className="flex gap-1">
           <button
-            onClick={() => { deleteNode(selectedNodeId); setSelectedNode(null); }}
+            onClick={() => {
+              deleteNode(selectedNodeId);
+              sendWs?.("delete_node", { id: selectedNodeId });
+              setSelectedNode(null);
+            }}
             className="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 text-gray-400 dark:text-gray-500 transition-colors"
             title="Delete node"
           >

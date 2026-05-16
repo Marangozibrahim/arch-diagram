@@ -3,7 +3,9 @@ import "@xyflow/react/dist/style.css";
 import { useCallback, useRef } from "react";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
+import { useCollabStore } from "../../store/collaborationStore";
 import { COMPONENT_TYPES } from "../../utils/componentTypes";
+import RemoteCursors from "./overlays/RemoteCursors";
 
 import ServiceNode from "./nodes/ServiceNode";
 import DatabaseNode from "./nodes/DatabaseNode";
@@ -67,10 +69,12 @@ export default function DiagramCanvas() {
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
   const selectedEdgeId = useUIStore((s) => s.selectedEdgeId);
   const theme = useUIStore((s) => s.theme);
+  const sendWs = useCollabStore((s) => s.sendWs);
 
   const isDark = resolvedDark(theme);
 
   const reactFlowWrapper = useRef(null);
+  const lastCursor = useRef(0);
   const { screenToFlowPosition } = useReactFlow();
 
   const onDragOver = useCallback((e) => {
@@ -89,7 +93,7 @@ export default function DiagramCanvas() {
 
       const position = screenToFlowPosition({ x: e.clientX, y: e.clientY });
       const id = crypto.randomUUID();
-      addNode({
+      const newNode = {
         id,
         type: `${type}Node`,
         position,
@@ -102,9 +106,67 @@ export default function DiagramCanvas() {
           properties: { ...meta.defaultProperties },
           style: { color_scheme: meta.color },
         },
+      };
+      addNode(newNode);
+      sendWs?.("add_node", newNode);
+    },
+    [screenToFlowPosition, addNode, sendWs]
+  );
+
+  const handleNodesChange = useCallback(
+    (changes) => {
+      onNodesChange(changes);
+      changes.forEach((c) => {
+        if (c.type === "remove") sendWs?.("delete_node", { id: c.id });
       });
     },
-    [screenToFlowPosition, addNode]
+    [onNodesChange, sendWs]
+  );
+
+  const handleEdgesChange = useCallback(
+    (changes) => {
+      onEdgesChange(changes);
+      changes.forEach((c) => {
+        if (c.type === "remove") sendWs?.("delete_edge", { id: c.id });
+      });
+    },
+    [onEdgesChange, sendWs]
+  );
+
+  const handleConnect = useCallback(
+    (connection) => {
+      const edgeId = crypto.randomUUID();
+      onConnect(connection, edgeId);
+      sendWs?.("add_edge", {
+        id: edgeId,
+        source: connection.source,
+        target: connection.target,
+        sourceHandle: connection.sourceHandle,
+        targetHandle: connection.targetHandle,
+        type: "syncEdge",
+        data: { edge_type: "sync", label: "", description: "", properties: {} },
+      });
+    },
+    [onConnect, sendWs]
+  );
+
+  const handleDragStop = useCallback(() => {
+    commitNodePositions();
+    const currentNodes = useDiagramStore.getState().nodes;
+    sendWs?.("commit_positions", {
+      nodes: currentNodes.map((n) => ({ id: n.id, position: n.position })),
+    });
+  }, [commitNodePositions, sendWs]);
+
+  const handleMouseMove = useCallback(
+    (e) => {
+      const now = Date.now();
+      if (now - lastCursor.current < 50) return;
+      lastCursor.current = now;
+      const { x, y } = screenToFlowPosition({ x: e.clientX, y: e.clientY });
+      sendWs?.("cursor_move", { x, y });
+    },
+    [screenToFlowPosition, sendWs]
   );
 
   const selectedCount = nodes.filter((n) => n.selected).length;
@@ -131,17 +193,18 @@ export default function DiagramCanvas() {
         edges={edges}
         nodeTypes={NODE_TYPES}
         edgeTypes={EDGE_TYPES}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
+        onNodesChange={handleNodesChange}
+        onEdgesChange={handleEdgesChange}
+        onConnect={handleConnect}
         onNodeClick={onNodeClick}
         onEdgeClick={onEdgeClick}
         onPaneClick={onPaneClick}
         onDrop={onDrop}
         onDragOver={onDragOver}
-        onNodeDragStop={commitNodePositions}
-        onSelectionDragStop={commitNodePositions}
+        onNodeDragStop={handleDragStop}
+        onSelectionDragStop={handleDragStop}
         onMoveEnd={(_, vp) => setViewport(vp)}
+        onMouseMove={handleMouseMove}
         defaultViewport={{ x: 0, y: 0, zoom: 0.8 }}
         deleteKeyCode="Delete"
         multiSelectionKeyCode="Shift"
@@ -159,6 +222,7 @@ export default function DiagramCanvas() {
           nodeColor={(n) => COLOR_MAP[COMPONENT_TYPES[n.data?.type]?.color] || "#94a3b8"}
         />
       </ReactFlow>
+      <RemoteCursors />
       {selectedNodeId && selectedCount === 1 && <NodePropertiesPanel />}
       {selectedEdgeId && <EdgePropertiesPanel />}
     </div>
