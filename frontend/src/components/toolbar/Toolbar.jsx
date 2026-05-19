@@ -1,4 +1,4 @@
-import { Undo, Redo, Cpu, History, LayoutGrid, LogOut } from "lucide-react";
+import { Undo, Redo, Cpu, History, LayoutGrid, LogOut, LogIn } from "lucide-react";
 import { useReactFlow } from "@xyflow/react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
@@ -12,10 +12,13 @@ import VersionHistoryPanel from "./VersionHistoryPanel";
 import PresenceAvatars from "../collaboration/PresenceAvatars";
 import { useCollabStore } from "../../store/collaborationStore";
 import ShareButton from "./ShareButton";
+import { useRequireAuth } from "../../hooks/useRequireAuth";
 
 export default function Toolbar({ shareToken = null }) {
   const { save } = useDiagram(shareToken);
+  const { requireAuth } = useRequireAuth();
   const { user, logout } = useAuthStore();
+  const openAuthModal = useUIStore((s) => s.openAuthModal);
   const title = useDiagramStore((s) => s.title);
   const setTitle = useDiagramStore((s) => s.setTitle);
   const isDirty = useDiagramStore((s) => s.isDirty);
@@ -47,7 +50,7 @@ export default function Toolbar({ shareToken = null }) {
         />
 
         {isDirty
-          ? <button onClick={save} title="Unsaved changes — click or Ctrl+S to save" className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0" />
+          ? <button onClick={() => requireAuth(save)} title="Unsaved changes — click or Ctrl+S to save" className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0" />
           : <span className="w-2 h-2 rounded-full bg-gray-200 dark:bg-gray-700 shrink-0" title="Saved" />
         }
 
@@ -104,7 +107,7 @@ export default function Toolbar({ shareToken = null }) {
           </button>
           <ImportButton />
           <ExportMenu />
-          {user && (
+          {user ? (
             <>
               <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
               <span className="text-xs text-gray-500 dark:text-gray-400 select-none">{user.username}</span>
@@ -114,6 +117,18 @@ export default function Toolbar({ shareToken = null }) {
                 className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
               >
                 <LogOut size={14} />
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
+              <button
+                onClick={() => openAuthModal(null)}
+                title="Sign in"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 text-blue-500 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              >
+                <LogIn size={13} />
+                Sign in
               </button>
             </>
           )}

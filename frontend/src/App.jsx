@@ -3,10 +3,7 @@ import { ReactFlowProvider } from "@xyflow/react";
 import { Route, Routes } from "react-router-dom";
 import DiagramEditor from "./pages/DiagramEditor";
 import ExportRender from "./pages/ExportRender";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
 import JoinPage from "./pages/JoinPage";
-import PrivateRoute from "./components/auth/PrivateRoute";
 import { useTheme } from "./hooks/useTheme";
 import { useAuthStore } from "./store/authStore";
 
@@ -25,17 +22,13 @@ export default function App() {
   return (
     <ThemeProvider>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
         <Route path="/join/:token" element={<JoinPage />} />
         <Route
           path="/"
           element={
-            <PrivateRoute>
-              <ReactFlowProvider>
-                <DiagramEditor />
-              </ReactFlowProvider>
-            </PrivateRoute>
+            <ReactFlowProvider>
+              <DiagramEditor />
+            </ReactFlowProvider>
           }
         />
         <Route

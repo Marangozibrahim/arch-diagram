@@ -1,4 +1,5 @@
 import axios from "axios";
+import { useUIStore } from "../store/uiStore";
 
 const client = axios.create({
   baseURL: "/api",
@@ -11,11 +12,9 @@ client.interceptors.response.use(
   (error) => {
     if (
       error.response?.status === 401 &&
-      !error.config?.url?.includes("/auth/me") &&
-      !window.location.pathname.startsWith("/login") &&
-      !window.location.pathname.startsWith("/register")
+      !error.config?.url?.includes("/auth/me")
     ) {
-      window.location.href = "/login";
+      useUIStore.getState().openAuthModal(null);
     }
     return Promise.reject(error);
   }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Send, RefreshCw, ChevronRight } from "lucide-react";
 import { useAIGenerate } from "../../hooks/useAIGenerate";
 import { useUIStore } from "../../store/uiStore";
+import { useRequireAuth } from "../../hooks/useRequireAuth";
 import ChatMessage from "./ChatMessage";
 import LoadingSpinner from "../shared/LoadingSpinner";
 
@@ -14,6 +15,7 @@ export default function AIChatPanel() {
   const isChatOpen = useUIStore((s) => s.isChatOpen);
   const toggleChat = useUIStore((s) => s.toggleChat);
   const { generate } = useAIGenerate();
+  const { requireAuth } = useRequireAuth();
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function AIChatPanel() {
     const p = prompt.trim();
     setLastPrompt(p);
     setPrompt("");
-    await generate(p, refineMode).catch(() => {});
+    await requireAuth(() => generate(p, refineMode)).catch(() => {});
   };
 
   const handleKeyDown = (e) => {
@@ -103,7 +105,7 @@ export default function AIChatPanel() {
         <div className="flex gap-2">
           {lastPrompt && (
             <button
-              onClick={() => { setPrompt(lastPrompt); generate(lastPrompt, refineMode).catch(() => {}); }}
+              onClick={() => { setPrompt(lastPrompt); requireAuth(() => generate(lastPrompt, refineMode)).catch(() => {}); }}
               disabled={isGenerating}
               className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 disabled:opacity-50 transition-colors"
               title="Regenerate"

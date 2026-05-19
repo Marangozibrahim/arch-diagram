@@ -5,11 +5,13 @@ import DiagramCanvas from "../components/canvas/DiagramCanvas";
 import AIChatPanel from "../components/chat/AIChatPanel";
 import ComponentSidebar from "../components/sidebar/ComponentSidebar";
 import Toolbar from "../components/toolbar/Toolbar";
+import AuthModal from "../components/auth/AuthModal";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useDiagramStore } from "../store/diagramStore";
 import { useUIStore } from "../store/uiStore";
 import { useCollabStore } from "../store/collaborationStore";
 import { useDiagram } from "../hooks/useDiagram";
+import { useRequireAuth } from "../hooks/useRequireAuth";
 
 
 function CanvasWithWS({ shareToken }) {
@@ -22,6 +24,7 @@ function CanvasWithWS({ shareToken }) {
 
 function useKeyboardShortcuts(shareToken) {
   const { save } = useDiagram(shareToken);
+  const { requireAuth } = useRequireAuth();
   const undo = useDiagramStore((s) => s.undo);
   const redo = useDiagramStore((s) => s.redo);
   const selectAll = useDiagramStore((s) => s.selectAll);
@@ -42,7 +45,7 @@ function useKeyboardShortcuts(shareToken) {
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
         document.activeElement?.isContentEditable;
-      if (e.key === "s") { e.preventDefault(); save(); }
+      if (e.key === "s") { e.preventDefault(); requireAuth(save); }
       else if (!isEditing && e.key === "z") { e.preventDefault(); undo(); }
       else if (!isEditing && e.key === "y") { e.preventDefault(); redo(); }
       else if (!isEditing && e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
@@ -59,7 +62,7 @@ function useKeyboardShortcuts(shareToken) {
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, sendWs]);
+  }, [save, requireAuth, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, sendWs]);
 }
 
 function DiagramEditorInner({ shareToken, initialDiagramId }) {
@@ -93,6 +96,7 @@ function DiagramEditorInner({ shareToken, initialDiagramId }) {
         <CanvasWithWS shareToken={shareToken} />
         <AIChatPanel />
       </div>
+      <AuthModal />
     </div>
   );
 }

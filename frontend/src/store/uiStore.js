@@ -12,6 +12,7 @@ export const useUIStore = create((set) => ({
   isGenerating: false,
   exportStatus: "idle",
   theme: savedTheme,
+  authModal: { isOpen: false, pendingAction: null },
 
   setSelectedNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
   setSelectedEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
@@ -29,4 +30,7 @@ export const useUIStore = create((set) => ({
     set((s) => ({ chatHistory: [...s.chatHistory, { role, content, id: crypto.randomUUID() }] })),
 
   clearChat: () => set({ chatHistory: [] }),
+
+  openAuthModal: (pendingAction = null) => set({ authModal: { isOpen: true, pendingAction } }),
+  closeAuthModal: () => set({ authModal: { isOpen: false, pendingAction: null } }),
 }));

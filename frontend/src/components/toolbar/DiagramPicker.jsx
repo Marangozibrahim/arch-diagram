@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { FolderOpen, ChevronDown } from "lucide-react";
 import { listDiagrams } from "../../api/diagrams";
 import { useDiagram } from "../../hooks/useDiagram";
+import { useRequireAuth } from "../../hooks/useRequireAuth";
 
 export default function DiagramPicker() {
   const [open, setOpen] = useState(false);
@@ -9,6 +10,7 @@ export default function DiagramPicker() {
   const ref = useRef(null);
   const closeTimer = useRef(null);
   const { load } = useDiagram();
+  const { requireAuth } = useRequireAuth();
 
   const fetchDiagrams = async () => {
     try {
@@ -18,8 +20,10 @@ export default function DiagramPicker() {
   };
 
   const handleOpen = () => {
-    setOpen((p) => !p);
-    if (!open) fetchDiagrams();
+    requireAuth(() => {
+      setOpen((p) => !p);
+      if (!open) fetchDiagrams();
+    });
   };
 
   useEffect(() => {
