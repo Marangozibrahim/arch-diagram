@@ -36,6 +36,19 @@ FastAPI + SQLAlchemy (async) + asyncpg + Redis.
 - Rate limiting: Redis counter `rl:{ip}` with 60s TTL. Applied only to `POST /api/ai/generate`.
 - Diagram data is stored as a single JSONB column (`data`) containing `{nodes, edges, viewport, meta}`. Schema is defined in `app/schemas/diagram.py` — Pydantic models are the source of truth.
 - Version history: every `PUT`/`PATCH` snapshots the current `data` into `diagram_versions` before updating.
+- Auth: Redis-backed sessions. Key `session:{uuid}` → `user_id`, 7-day TTL. HTTP-only `session_id` cookie, `SameSite=lax`. Three auth deps in `dependencies.py`: `require_auth` (raises 401), `get_optional_user` (returns User or None), `get_current_user` (reads cookie → Redis → DB).
+
+**Access control for diagrams:**
+- `user_id IS NULL` (orphaned) — public, no auth needed (backward compat)
+- Owner (`user_id == current_user.id`) — full access
+- Share-token holder (`?share_token=<uuid>` matching `diagram_access` row) — read + edit, not delete
+- Everyone else — 403
+
+**Auth endpoints:** `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+
+**Share link endpoints:** `POST /api/diagrams/{id}/share` (generate/regenerate token), `GET /api/diagrams/{id}/share` (get current token), `DELETE /api/diagrams/{id}/share` (revoke), `GET /api/diagrams/share/{token}` (resolve token → diagram, no auth required). One token per diagram — upsert on POST.
+
+**bcrypt:** CPU-bound — always call via `asyncio.to_thread()` in async routes. Login always runs `verify_password` even when user not found (constant-time, timing attack prevention).
 
 **Adding a new endpoint:** add router in `app/routers/`, include it in `app/main.py`.
 
@@ -66,9 +79,10 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 
 **React Flow node type naming convention:** backend type `"service"` → React Flow node type `"serviceNode"` → registered as `serviceNode: ServiceNode` in `NODE_TYPES`. The `NODE_TYPES` object in `DiagramCanvas.jsx` is defined **outside** the component — this is critical, changing it will cause all nodes to remount on every render.
 
-**State:** three Zustand stores:
-- `diagramStore` — nodes, edges, viewport, undo/redo history, dirty flag, version number, clipboard, persistence actions. Key actions: `applyAIResult`, `loadDiagram`, `toDiagramData`, `markDirty`, `markSaved`, `setVersion`, `undo`, `redo`, `commitNodePositions`, `copySelected`, `cutSelected`, `pasteClipboard`, `selectAll`, `tidyLayout`. Also contains 8 `applyRemote*` actions (`applyRemoteUpdateNode`, `applyRemoteAddNode`, `applyRemoteDeleteNode`, `applyRemoteAddEdge`, `applyRemoteUpdateEdge`, `applyRemoteDeleteEdge`, `applyRemoteCommitPositions`, `applyRemoteReplaceAll`) — these apply mutations from remote peers without pushing to undo history or setting `isDirty`.
-- `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference. `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other.
+**State:** four Zustand stores:
+- `diagramStore` — nodes, edges, viewport, undo/redo history, dirty flag, version number, userId (owner), clipboard, persistence actions. Key actions: `applyAIResult`, `loadDiagram`, `toDiagramData`, `markDirty`, `markSaved`, `setVersion`, `reset`, `undo`, `redo`, `commitNodePositions`, `copySelected`, `cutSelected`, `pasteClipboard`, `selectAll`, `tidyLayout`. Also contains 8 `applyRemote*` actions (`applyRemoteUpdateNode`, `applyRemoteAddNode`, `applyRemoteDeleteNode`, `applyRemoteAddEdge`, `applyRemoteUpdateEdge`, `applyRemoteDeleteEdge`, `applyRemoteCommitPositions`, `applyRemoteReplaceAll`) — these apply mutations from remote peers without pushing to undo history or setting `isDirty`. `reset()` clears all diagram state — called on logout to prevent data leaking between users.
+- `authStore` — `user` (null | `{id, username, email}`), `isLoading`, `isChecked`. `checkAuth()` called once on app mount; `isChecked` gates `PrivateRoute`. `logout()` calls `diagramStore.reset()` before clearing user.
+- `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference, `authModal` state (`isOpen`, `pendingAction`). `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other.
 - `collaborationStore` — real-time collaboration state: `mySession` (own session identity), `peers` (map of `session_id → { display_name, color, cursor }`) , `sendWs` (fn reference set by `CanvasWithWS` on connect). Kept separate from `uiStore` so 20fps cursor updates don't re-render unrelated components.
 
 **Theme:** dark/light toggle in top-right toolbar (Moon/Sun icon). Preference persisted in `localStorage`. Tailwind `darkMode: "class"` — `useTheme` hook applies `.dark` to `<html>`. All components have `dark:` variants.
@@ -126,7 +140,7 @@ Light theme color system (do not flatten back to `-50`/white):
 { "op": "...", "session_id": "...", "payload": {} }
 ```
 
-**Session lifecycle:** on connect, server assigns a session (`session_id`, `display_name` = "User N", `color` from 10-color palette) and sends back `session_assigned`. Then broadcasts `presence_update` to all clients. On disconnect, broadcasts updated `presence_update` to remaining clients. Session identity stamped server-side on every broadcast — clients cannot spoof `session_id`.
+**Session lifecycle:** on connect, server reads `session_id` cookie + optional `?share_token` query param to authenticate. Rejects with WS close code `4003` (forbidden) or `4004` (not found) if access denied. Then assigns a WS session (`session_id`, `display_name` = authenticated username or "User N", `color` from 10-color palette) and sends back `session_assigned`. Broadcasts `presence_update` to all clients. On disconnect, broadcasts updated `presence_update` to remaining clients. Session identity stamped server-side on every broadcast — clients cannot spoof `session_id`.
 
 **Ops:**
 | Op | Direction | Description |
