@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import DiagramCanvas from "../components/canvas/DiagramCanvas";
 import AIChatPanel from "../components/chat/AIChatPanel";
 import ComponentSidebar from "../components/sidebar/ComponentSidebar";
@@ -65,12 +65,23 @@ function useKeyboardShortcuts(shareToken) {
 function DiagramEditorInner({ shareToken, initialDiagramId }) {
   const { load } = useDiagram(shareToken);
   const diagramId = useDiagramStore((s) => s.diagramId);
+  const navigate = useNavigate();
 
+  // Load diagram from URL param on mount
   useEffect(() => {
     if (initialDiagramId && !diagramId) {
       load(initialDiagramId, shareToken);
     }
   }, [initialDiagramId]);
+
+  // Keep URL in sync with currently open diagram
+  useEffect(() => {
+    if (!diagramId) return;
+    const params = new URLSearchParams();
+    params.set("diagram", diagramId);
+    if (shareToken) params.set("share_token", shareToken);
+    navigate(`/?${params.toString()}`, { replace: true });
+  }, [diagramId]);
 
   useKeyboardShortcuts(shareToken);
 
