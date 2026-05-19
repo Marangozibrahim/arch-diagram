@@ -24,9 +24,18 @@ class Diagram(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     versions: Mapped[list["DiagramVersion"]] = relationship(
         "DiagramVersion", back_populates="diagram", cascade="all, delete-orphan"
+    )
+    owner: Mapped["User | None"] = relationship(
+        "User", back_populates="diagrams", foreign_keys=[user_id]
+    )
+    access_tokens: Mapped[list["DiagramAccess"]] = relationship(
+        "DiagramAccess", back_populates="diagram", cascade="all, delete-orphan"
     )
 
 

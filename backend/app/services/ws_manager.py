@@ -31,7 +31,9 @@ class ConnectionManager:
         self._connections: dict[str, list[Session]] = defaultdict(list)
         self._counters: dict[str, int] = defaultdict(int)
 
-    async def connect(self, diagram_id: uuid.UUID, ws: WebSocket) -> Session:
+    async def connect(
+        self, diagram_id: uuid.UUID, ws: WebSocket, display_name: str | None = None
+    ) -> Session:
         await ws.accept()
         key = str(diagram_id)
         n = self._counters[key] + 1
@@ -40,7 +42,7 @@ class ConnectionManager:
         session = Session(
             ws=ws,
             session_id=str(uuid.uuid4()),
-            display_name=f"User {n}",
+            display_name=display_name or f"User {n}",
             color=color,
         )
         self._connections[key].append(session)

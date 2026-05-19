@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useDiagramStore } from "../store/diagramStore";
 import { useCollabStore } from "../store/collaborationStore";
 
-export function useWebSocket(diagramId) {
+export function useWebSocket(diagramId, shareToken = null) {
   const wsRef = useRef(null);
 
   const applyRemoteUpdateNode      = useDiagramStore((s) => s.applyRemoteUpdateNode);
@@ -21,7 +21,9 @@ export function useWebSocket(diagramId) {
   useEffect(() => {
     if (!diagramId) return;
     const protocol = window.location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${protocol}://${window.location.host}/ws/diagrams/${diagramId}`);
+    const base = `${protocol}://${window.location.host}/ws/diagrams/${diagramId}`;
+    const url = shareToken ? `${base}?share_token=${shareToken}` : base;
+    const ws = new WebSocket(url);
     wsRef.current = ws;
 
     ws.onmessage = (event) => {
@@ -64,7 +66,7 @@ export function useWebSocket(diagramId) {
     };
 
     return () => ws.close();
-  }, [diagramId]);
+  }, [diagramId, shareToken]);
 
   const send = useCallback((op, payload) => {
     if (wsRef.current?.readyState === WebSocket.OPEN) {

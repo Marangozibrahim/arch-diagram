@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { useSearchParams } from "react-router-dom";
 import DiagramCanvas from "../components/canvas/DiagramCanvas";
 import AIChatPanel from "../components/chat/AIChatPanel";
 import ComponentSidebar from "../components/sidebar/ComponentSidebar";
@@ -11,16 +12,16 @@ import { useCollabStore } from "../store/collaborationStore";
 import { useDiagram } from "../hooks/useDiagram";
 
 
-function CanvasWithWS() {
+function CanvasWithWS({ shareToken }) {
   const diagramId = useDiagramStore((s) => s.diagramId);
   const setSendWs = useCollabStore((s) => s.setSendWs);
-  const { send } = useWebSocket(diagramId);
+  const { send } = useWebSocket(diagramId, shareToken);
   useEffect(() => { setSendWs(send); }, [send]);
   return <DiagramCanvas />;
 }
 
-function useKeyboardShortcuts() {
-  const { save } = useDiagram();
+function useKeyboardShortcuts(shareToken) {
+  const { save } = useDiagram(shareToken);
   const undo = useDiagramStore((s) => s.undo);
   const redo = useDiagramStore((s) => s.redo);
   const selectAll = useDiagramStore((s) => s.selectAll);
@@ -61,16 +62,34 @@ function useKeyboardShortcuts() {
   }, [save, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, sendWs]);
 }
 
-export default function DiagramEditor() {
-  useKeyboardShortcuts();
+function DiagramEditorInner({ shareToken, initialDiagramId }) {
+  const { load } = useDiagram(shareToken);
+  const diagramId = useDiagramStore((s) => s.diagramId);
+
+  useEffect(() => {
+    if (initialDiagramId && !diagramId) {
+      load(initialDiagramId, shareToken);
+    }
+  }, [initialDiagramId]);
+
+  useKeyboardShortcuts(shareToken);
+
   return (
     <div className="flex flex-col h-full w-full">
-      <Toolbar />
+      <Toolbar shareToken={shareToken} />
       <div className="flex flex-1 overflow-hidden">
         <ComponentSidebar />
-        <CanvasWithWS />
+        <CanvasWithWS shareToken={shareToken} />
         <AIChatPanel />
       </div>
     </div>
   );
+}
+
+export default function DiagramEditor() {
+  const [searchParams] = useSearchParams();
+  const shareToken = searchParams.get("share_token");
+  const initialDiagramId = searchParams.get("diagram");
+
+  return <DiagramEditorInner shareToken={shareToken} initialDiagramId={initialDiagramId} />;
 }

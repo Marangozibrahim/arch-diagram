@@ -1,9 +1,9 @@
 import uuid
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import async_session_factory
+from app.dependencies import COOKIE_NAME
 from app.services import diagram_service
 from app.services.ws_manager import ws_manager
 
@@ -17,14 +17,30 @@ STRUCTURAL_OPS = {
 
 
 @router.websocket("/ws/diagrams/{diagram_id}")
-async def diagram_ws(diagram_id: uuid.UUID, ws: WebSocket):
+async def diagram_ws(diagram_id: uuid.UUID, ws: WebSocket, share_token: str | None = None):
     async with async_session_factory() as db:
         diagram = await diagram_service.get_diagram(db, diagram_id)
         if not diagram:
             await ws.close(code=4004)
             return
 
-    session = await ws_manager.connect(diagram_id, ws)
+        # Resolve authenticated user from session cookie
+        current_user = None
+        session_id = ws.cookies.get(COOKIE_NAME)
+        if session_id:
+            from app.services.auth_service import get_session, get_user_by_id
+            redis = ws.app.state.redis
+            user_id = await get_session(redis, session_id)
+            if user_id:
+                current_user = await get_user_by_id(db, user_id)
+
+        allowed = await diagram_service.check_diagram_access(db, diagram, current_user, share_token)
+        if not allowed:
+            await ws.close(code=4003)
+            return
+
+    display_name = current_user.username if current_user else None
+    session = await ws_manager.connect(diagram_id, ws, display_name=display_name)
 
     # Tell the new client its session identity
     await ws_manager.send_to(diagram_id, session.session_id, {

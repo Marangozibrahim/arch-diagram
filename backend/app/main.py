@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db.session import engine
-from app.routers import ai, diagrams, export, ws
+from app.routers import ai, auth, diagrams, export, ws
 
 
 @asynccontextmanager
@@ -27,6 +27,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(diagrams.router)
 app.include_router(ai.router)
 app.include_router(export.router)

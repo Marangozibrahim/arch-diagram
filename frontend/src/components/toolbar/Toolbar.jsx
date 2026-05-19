@@ -1,8 +1,9 @@
-import { Undo, Redo, Cpu, History, LayoutGrid } from "lucide-react";
+import { Undo, Redo, Cpu, History, LayoutGrid, LogOut } from "lucide-react";
 import { useReactFlow } from "@xyflow/react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
+import { useAuthStore } from "../../store/authStore";
 import ExportMenu from "./ExportMenu";
 import ImportButton from "./ImportButton";
 import DiagramPicker from "./DiagramPicker";
@@ -10,9 +11,11 @@ import ThemeToggle from "./ThemeToggle";
 import VersionHistoryPanel from "./VersionHistoryPanel";
 import PresenceAvatars from "../collaboration/PresenceAvatars";
 import { useCollabStore } from "../../store/collaborationStore";
+import ShareButton from "./ShareButton";
 
-export default function Toolbar() {
-  const { save } = useDiagram();
+export default function Toolbar({ shareToken = null }) {
+  const { save } = useDiagram(shareToken);
+  const { user, logout } = useAuthStore();
   const title = useDiagramStore((s) => s.title);
   const setTitle = useDiagramStore((s) => s.setTitle);
   const isDirty = useDiagramStore((s) => s.isDirty);
@@ -85,6 +88,7 @@ export default function Toolbar() {
 
         <div className="ml-auto flex items-center gap-2">
           <PresenceAvatars />
+          <ShareButton />
           <ThemeToggle />
           <button
             onClick={toggleHistory}
@@ -100,6 +104,19 @@ export default function Toolbar() {
           </button>
           <ImportButton />
           <ExportMenu />
+          {user && (
+            <>
+              <div className="h-5 w-px bg-gray-200 dark:bg-gray-700" />
+              <span className="text-xs text-gray-500 dark:text-gray-400 select-none">{user.username}</span>
+              <button
+                onClick={logout}
+                title="Sign out"
+                className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 transition-colors"
+              >
+                <LogOut size={14} />
+              </button>
+            </>
+          )}
         </div>
       </div>
 

@@ -87,8 +87,14 @@ class DiagramOut(BaseModel):
     version: int
     created_at: datetime
     updated_at: datetime
+    user_id: uuid.UUID | None = None
 
     model_config = {"from_attributes": True}
+
+
+class ShareTokenOut(BaseModel):
+    token: str | None
+    has_token: bool
 
 
 class DiagramVersionOut(BaseModel):

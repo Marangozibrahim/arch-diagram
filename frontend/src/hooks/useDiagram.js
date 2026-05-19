@@ -3,7 +3,7 @@ import { useReactFlow } from "@xyflow/react";
 import { createDiagram, getDiagram, updateDiagram } from "../api/diagrams";
 import { useDiagramStore } from "../store/diagramStore";
 
-export function useDiagram() {
+export function useDiagram(shareToken = null) {
   const diagramId = useDiagramStore((s) => s.diagramId);
   const title = useDiagramStore((s) => s.title);
   const toDiagramData = useDiagramStore((s) => s.toDiagramData);
@@ -18,7 +18,7 @@ export function useDiagram() {
     if (!isDirty) return;
     const data = toDiagramData();
     if (diagramId) {
-      const updated = await updateDiagram(diagramId, { title, data });
+      const updated = await updateDiagram(diagramId, { title, data }, shareToken);
       setVersion(updated.version);
     } else {
       const created = await createDiagram({ title, data });
@@ -26,10 +26,10 @@ export function useDiagram() {
       setVersion(created.version);
     }
     markSaved();
-  }, [isDirty, diagramId, title, toDiagramData, setDiagramId, setVersion, markSaved]);
+  }, [isDirty, diagramId, title, toDiagramData, setDiagramId, setVersion, markSaved, shareToken]);
 
-  const load = useCallback(async (id) => {
-    const diagram = await getDiagram(id);
+  const load = useCallback(async (id, token = shareToken) => {
+    const diagram = await getDiagram(id, token);
     loadDiagram(diagram);
     const vp = diagram.data?.viewport;
     if (vp) {
@@ -37,7 +37,7 @@ export function useDiagram() {
     } else {
       setTimeout(() => fitView({ duration: 400, padding: 0.15, maxZoom: 0.9 }), 50);
     }
-  }, [loadDiagram, fitView, setViewport]);
+  }, [loadDiagram, fitView, setViewport, shareToken]);
 
   return { save, load };
 }
