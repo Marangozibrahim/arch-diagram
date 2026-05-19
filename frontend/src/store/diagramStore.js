@@ -49,6 +49,12 @@ export const useDiagramStore = create((set, get) => ({
   historyIndex: 0,
   clipboard: null, // { nodes, edges }
 
+  reset: () => set({
+    diagramId: null, title: "Untitled Diagram", version: null, userId: null,
+    nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 0.8 },
+    isDirty: false, history: [{ nodes: [], edges: [] }], historyIndex: 0, clipboard: null,
+  }),
+
   setDiagramId: (id) => set({ diagramId: id }),
   setVersion: (v) => set({ version: v }),
   setTitle: (title) => set({ title, isDirty: true }),

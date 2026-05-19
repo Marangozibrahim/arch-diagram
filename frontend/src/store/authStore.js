@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getCurrentUser, loginUser, logoutUser, registerUser } from "../api/auth";
+import { useDiagramStore } from "./diagramStore";
 
 export const useAuthStore = create((set) => ({
   user: null,
@@ -49,6 +50,7 @@ export const useAuthStore = create((set) => ({
     } catch {
       // ignore errors — clear local state regardless
     }
+    useDiagramStore.getState().reset();
     set({ user: null });
   },
 }));
