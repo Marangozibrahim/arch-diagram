@@ -171,6 +171,7 @@ export default function AuthModal() {
               value={regPassword}
               onChange={(e) => setRegPassword(e.target.value)}
               required
+              minLength={8}
               className={INPUT_CLS}
             />
             <input

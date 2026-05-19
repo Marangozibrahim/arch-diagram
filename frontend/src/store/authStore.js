@@ -2,6 +2,13 @@ import { create } from "zustand";
 import { getCurrentUser, loginUser, logoutUser, registerUser } from "../api/auth";
 import { useDiagramStore } from "./diagramStore";
 
+function extractError(err, fallback) {
+  const detail = err.response?.data?.detail;
+  if (!detail) return fallback;
+  if (Array.isArray(detail)) return detail.map((d) => d.msg).join(", ");
+  return String(detail);
+}
+
 export const useAuthStore = create((set) => ({
   user: null,
   isLoading: false,
@@ -25,8 +32,7 @@ export const useAuthStore = create((set) => ({
       return { success: true };
     } catch (err) {
       set({ isLoading: false });
-      const message = err.response?.data?.detail || "Login failed";
-      return { success: false, message };
+      return { success: false, message: extractError(err, "Login failed") };
     }
   },
 
@@ -39,8 +45,7 @@ export const useAuthStore = create((set) => ({
       return { success: true };
     } catch (err) {
       set({ isLoading: false });
-      const message = err.response?.data?.detail || "Registration failed";
-      return { success: false, message };
+      return { success: false, message: extractError(err, "Registration failed") };
     }
   },
 
