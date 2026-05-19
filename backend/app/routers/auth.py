@@ -47,7 +47,7 @@ async def login(
     hash_to_check = user.password_hash if user else dummy_hash
     valid = await asyncio.to_thread(auth_service.verify_password, payload.password, hash_to_check)
     if not valid or user is None:
-        raise HTTPException(401, "Invalid credentials")
+        raise HTTPException(401, "Invalid username or password")
 
     session_id = await auth_service.create_session(redis, user.id)
     response.set_cookie(value=session_id, **_COOKIE_KWARGS)

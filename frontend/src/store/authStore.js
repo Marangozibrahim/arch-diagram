@@ -32,7 +32,7 @@ export const useAuthStore = create((set) => ({
       return { success: true };
     } catch (err) {
       set({ isLoading: false });
-      return { success: false, message: extractError(err, "Login failed") };
+      return { success: false, message: extractError(err, "Invalid username or password") };
     }
   },
 
