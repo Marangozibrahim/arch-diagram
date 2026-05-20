@@ -85,11 +85,28 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 - `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference, `authModal` state (`isOpen`, `pendingAction`). `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other. `closeHistory()` sets `isHistoryOpen: false` — called by `DiagramEditorInner` on every `diagramId` change to auto-close the panel when switching diagrams.
 - `collaborationStore` — real-time collaboration state: `mySession` (own session identity), `peers` (map of `session_id → { display_name, color, cursor }`) , `sendWs` (fn reference set by `CanvasWithWS` on connect). Kept separate from `uiStore` so 20fps cursor updates don't re-render unrelated components.
 
-**Theme:** dark/light toggle in top-right toolbar (Moon/Sun icon). Preference persisted in `localStorage`. Tailwind `darkMode: "class"` — `useTheme` hook applies `.dark` to `<html>`. All components have `dark:` variants.
+**Theme:** dark/light toggle inside hamburger menu. Preference persisted in `localStorage`. Tailwind `darkMode: "class"` — `useTheme` hook applies `.dark` to `<html>`. All components have `dark:` variants.
+
+**Floating UI layout (canvas-first):** Canvas is `fixed inset-0` — fills full viewport. All UI floats over it:
+- `HamburgerMenu` (`fixed top-4 left-4 z-50`) — `☰` button opens a glassmorphism drawer below it (`top-14 left-4`) containing all toolbar actions: title, save dot, DiagramPicker, undo/redo/tidy, share/import/export, history toggle, theme toggle, user/logout.
+- `ComponentSidebar` (`fixed top-16 left-4 z-40 w-56`) — always visible, floats over canvas left side.
+- `FloatingControls` (`fixed bottom-[15px] left-4 z-40 w-56`) — two grouped pills: zoom `[−][%][+]` and undo/redo `[⟲][↷]`. Width matches sidebar.
+- `AIChatFAB` — rendered inside RF `<Panel position="bottom-right">` (`marginBottom: 181px`) so it sits just above the MiniMap, right-aligned with it.
+- `AIChatPanel` (`fixed bottom-[229px] right-4 z-30 w-80`) — opens above the FAB.
+- `NodePropertiesPanel` / `EdgePropertiesPanel` (`fixed top-4 right-4 bottom-4 z-40`) — glassmorphism, appear on node/edge select.
+- `VersionHistoryPanel` (`fixed top-4 right-4 bottom-4 z-50`) — toggled via hamburger or `Ctrl+H`.
+- `MiniMap` — React Flow default `position: absolute; bottom: 0; right: 0; margin: 15px` inside the `fixed inset-0` RF container. Size 200×150px (default).
+
+**Glassmorphism pattern** (all floating panels share this):
+```
+bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 rounded-xl shadow-2xl
+```
+
+**uiStore** also has `isMenuOpen` + `toggleMenu` for the hamburger drawer.
 
 Light theme color system (do not flatten back to `-50`/white):
 - Canvas background: `bg-slate-200`, grid `#cbd5e1`
-- Panels/toolbar/sidebar: `bg-gray-50`, borders `border-gray-300`
+- Floating panels: glassmorphism (see above)
 - Node cards: `-100` tint backgrounds, `-400` borders (defined in `COLOR_CLASSES` in `utils/componentTypes.js`)
 - Inputs/textareas: `bg-white`, `border-gray-300`
 - Dropdowns/modals: `bg-gray-50`, `border-gray-300`
@@ -120,7 +137,7 @@ Light theme color system (do not flatten back to `-50`/white):
 
 **Shared layout helper:** `toReactFlowGraph(nodes, edges, layoutHints)` in `diagramStore.js` — pure function converting backend node/edge format to React Flow format with dagre layout applied. Used by both `applyAIResult` (local, pushes history) and `applyRemoteReplaceAll` (remote, no history).
 
-**Save:** no Save button. Orange dot in toolbar = unsaved (click or Ctrl+S to save). Gray dot = saved. Save is a no-op when `isDirty` is false.
+**Save:** no Save button. Orange dot in hamburger menu = unsaved (click or Ctrl+S to save). Gray dot = saved. Save is a no-op when `isDirty` is false.
 
 **Diagram format in the store:** React Flow nodes have `{ id, type, position, data: { ...rawNode } }` where `rawNode` matches the backend schema. `toDiagramData()` reverses this by extracting `node.data` and `edge.data`.
 
@@ -133,7 +150,7 @@ Light theme color system (do not flatten back to `-50`/white):
 
 ## Diagram CRUD (DiagramPicker)
 
-`DiagramPicker.jsx` in the toolbar — "Open" button opens a dropdown with full CRUD. Auth-gated (requires login).
+`DiagramPicker.jsx` inside the hamburger menu drawer — "Open" button opens a dropdown with full CRUD. Auth-gated (requires login).
 
 - **"+ New diagram"** at top → `reset()` → blank canvas
 - **Diagram list** — `GET /api/diagrams` on open. Click row → `load(id)`. Current diagram row highlighted blue.
@@ -178,11 +195,11 @@ Not implemented. DiagramPicker dropdown is the diagram management surface.
 
 **Cursor rendering:** `RemoteCursors.jsx` uses `useReactFlow().flowToScreenPosition()` to convert flow-space peer cursor coords to screen-space. Rendered with `position: fixed` (not `absolute`) so coordinates align with `flowToScreenPosition` page-relative output.
 
-**Presence avatars:** `PresenceAvatars.jsx` in toolbar — shows colored circular avatars for all connected users. Hidden when alone (`allSessions.length <= 1`).
+**Presence avatars:** `PresenceAvatars.jsx` in hamburger menu drawer header — shows colored circular avatars for all connected users. Hidden when alone (`allSessions.length <= 1`).
 
 ## Import
 
-"Import" button in toolbar opens `ImportModal.jsx` with two tabs:
+"Import" button in hamburger menu drawer opens `ImportModal.jsx` with two tabs:
 - **Paste JSON** — textarea, validates inline, shows errors in red without closing modal.
 - **Upload File** — drag-and-drop zone or browse, accepts `.json`.
 
@@ -198,7 +215,7 @@ Validation in `useImport.validate()`: non-empty nodes array, unique IDs, valid `
 
 ## Version History
 
-History icon in toolbar (disabled until diagram is saved) opens `VersionHistoryPanel.jsx` — a fixed side panel anchored below the toolbar. No backdrop; canvas stays fully interactive while open. Toggle with `Ctrl/Cmd+H`.
+History icon in hamburger menu drawer (disabled until diagram is saved) opens `VersionHistoryPanel.jsx` — a fixed glassmorphism panel (`top-4 right-4 bottom-4 z-50`). No backdrop; canvas stays fully interactive while open. Toggle with `Ctrl/Cmd+H`. Rendered in `DiagramEditorInner` (not inside Toolbar).
 
 Panel lists all snapshots (`GET /api/diagrams/{id}/versions`) ordered newest-first. Each entry shows version number, timestamp, node/edge counts. Hover reveals a Restore button.
 
