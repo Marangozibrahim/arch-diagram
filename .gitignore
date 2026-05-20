@@ -12,3 +12,4 @@ node_modules/
 .alembic_history
 .claude/settings.json
 .claude/settings.local.json
+CLAUDE.md
