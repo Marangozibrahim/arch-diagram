@@ -21,6 +21,7 @@ export const useUIStore = create((set) => ({
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
   toggleHistory: () => set((s) => ({ isHistoryOpen: !s.isHistoryOpen })),
   toggleMenu: () => set((s) => ({ isMenuOpen: !s.isMenuOpen })),
+  closeMenu: () => set({ isMenuOpen: false }),
   setGenerating: (v) => set({ isGenerating: v }),
   setExportStatus: (v) => set({ exportStatus: v }),
   setTheme: (v) => {

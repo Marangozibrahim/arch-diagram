@@ -10,6 +10,7 @@ export default function ExportMenu() {
   const ref = useRef(null);
   const { doExport } = useExport();
   const exportStatus = useUIStore((s) => s.exportStatus);
+  const closeMenu = useUIStore((s) => s.closeMenu);
   const diagramId = useDiagramStore((s) => s.diagramId);
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export default function ExportMenu() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const handle = (fmt) => { setOpen(false); doExport(fmt); };
+  const handle = (fmt) => { setOpen(false); closeMenu(); doExport(fmt); };
 
   return (
     <div className="relative" ref={ref}>

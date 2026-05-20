@@ -4,6 +4,7 @@ import { listDiagrams, deleteDiagram } from "../../api/diagrams";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useRequireAuth } from "../../hooks/useRequireAuth";
+import { useUIStore } from "../../store/uiStore";
 
 export default function DiagramPicker() {
   const [open, setOpen] = useState(false);
@@ -15,6 +16,7 @@ export default function DiagramPicker() {
   const reset = useDiagramStore((s) => s.reset);
   const currentId = useDiagramStore((s) => s.diagramId);
   const { requireAuth } = useRequireAuth();
+  const closeMenu = useUIStore((s) => s.closeMenu);
 
   const fetchDiagrams = async () => {
     try {
@@ -55,12 +57,14 @@ export default function DiagramPicker() {
   const handleNew = () => {
     reset();
     setOpen(false);
+    closeMenu();
   };
 
   const handleLoad = (id) => {
-    if (id === currentId) { setOpen(false); return; }
+    if (id === currentId) { setOpen(false); closeMenu(); return; }
     load(id);
     setOpen(false);
+    closeMenu();
   };
 
   const handleDeleteClick = (e, id) => {
@@ -77,6 +81,8 @@ export default function DiagramPicker() {
       setDiagrams((prev) => prev.filter((d) => d.id !== id));
     } catch {}
     setDeletingId(null);
+    setOpen(false);
+    closeMenu();
   };
 
   const handleDeleteCancel = (e) => {
