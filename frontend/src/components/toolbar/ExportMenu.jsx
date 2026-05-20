@@ -8,6 +8,7 @@ import LoadingSpinner from "../shared/LoadingSpinner";
 export default function ExportMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const closeTimer = useRef(null);
   const { doExport } = useExport();
   const exportStatus = useUIStore((s) => s.exportStatus);
   const closeMenu = useUIStore((s) => s.closeMenu);
@@ -19,10 +20,15 @@ export default function ExportMenu() {
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
+  const handleMouseLeave = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), 200);
+  };
+  const handleMouseEnter = () => clearTimeout(closeTimer.current);
+
   const handle = (fmt) => { setOpen(false); closeMenu(); doExport(fmt); };
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onMouseLeave={handleMouseLeave} onMouseEnter={handleMouseEnter}>
       <button
         onClick={() => setOpen((p) => !p)}
         disabled={!diagramId || exportStatus === "loading"}
