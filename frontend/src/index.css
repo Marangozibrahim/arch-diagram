@@ -56,6 +56,12 @@ html, body, #root {
   fill: inherit;
 }
 
+/* MiniMap position — push up so AI FAB sits cleanly above */
+.react-flow__minimap {
+  bottom: 16px !important;
+  right: 16px !important;
+}
+
 /* Dark theme: MiniMap */
 .dark .react-flow__minimap {
   background-color: #0f172a;
