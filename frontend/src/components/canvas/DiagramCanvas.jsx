@@ -1,4 +1,4 @@
-import { ReactFlow, Background, Controls, MiniMap, useReactFlow } from "@xyflow/react";
+import { ReactFlow, Background, MiniMap, useReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useRef } from "react";
 import { useDiagramStore } from "../../store/diagramStore";
@@ -187,7 +187,7 @@ export default function DiagramCanvas() {
   }, [setSelectedNode, setSelectedEdge]);
 
   return (
-    <div className="relative flex-1 h-full" ref={reactFlowWrapper}>
+    <div className="fixed inset-0" ref={reactFlowWrapper}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -216,18 +216,6 @@ export default function DiagramCanvas() {
         className={isDark ? "bg-gray-950" : "bg-slate-200"}
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
-        <Controls
-          style={
-            isDark
-              ? {
-                  backgroundColor: "#1e293b",
-                  borderColor: "#334155",
-                  boxShadow: "0 4px 6px -1px rgba(0,0,0,0.4)",
-                }
-              : undefined
-          }
-          className={isDark ? "react-flow-controls-dark" : ""}
-        />
         <MiniMap
           style={
             isDark

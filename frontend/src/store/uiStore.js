@@ -13,12 +13,14 @@ export const useUIStore = create((set) => ({
   exportStatus: "idle",
   theme: savedTheme,
   authModal: { isOpen: false, pendingAction: null },
+  isMenuOpen: false,
 
   setSelectedNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
   setSelectedEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
   toggleChat: () => set((s) => ({ isChatOpen: !s.isChatOpen })),
   toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
   toggleHistory: () => set((s) => ({ isHistoryOpen: !s.isHistoryOpen })),
+  toggleMenu: () => set((s) => ({ isMenuOpen: !s.isMenuOpen })),
   setGenerating: (v) => set({ isGenerating: v }),
   setExportStatus: (v) => set({ exportStatus: v }),
   setTheme: (v) => {

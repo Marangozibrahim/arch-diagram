@@ -1,33 +1,17 @@
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { COMPONENT_TYPES, CATEGORIES } from "../../utils/componentTypes";
-import { useUIStore } from "../../store/uiStore";
 import DraggableComponent from "./DraggableComponent";
 
+const GLASS = "bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60";
+
 export default function ComponentSidebar() {
-  const isSidebarOpen = useUIStore((s) => s.isSidebarOpen);
-  const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const [collapsed, setCollapsed] = useState({});
 
-  if (!isSidebarOpen) {
-    return (
-      <button
-        onClick={toggleSidebar}
-        className="bg-gray-50 dark:bg-gray-900 border-r border-gray-300 dark:border-gray-700 w-8 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors shrink-0"
-        title="Open component library"
-      >
-        <ChevronLeft size={16} className="text-gray-400 dark:text-gray-500 rotate-180" />
-      </button>
-    );
-  }
-
   return (
-    <div className="w-52 bg-gray-50 dark:bg-gray-900 border-r border-gray-300 dark:border-gray-700 flex flex-col shrink-0 h-full">
-      <div className="flex items-center justify-between px-3 py-3 border-b border-gray-100 dark:border-gray-700">
-        <h2 className="text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wide">Components</h2>
-        <button onClick={toggleSidebar} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500">
-          <ChevronLeft size={14} />
-        </button>
+    <div className={`fixed top-16 left-4 z-40 w-56 max-h-[calc(100vh-5rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
+      <div className="px-3 py-2.5 border-b border-gray-200/60 dark:border-gray-700/60 shrink-0">
+        <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Components</h2>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-3">
         {CATEGORIES.map((category) => {

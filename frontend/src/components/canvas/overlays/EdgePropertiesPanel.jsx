@@ -38,7 +38,7 @@ export default function EdgePropertiesPanel() {
   };
 
   return (
-    <div className="absolute right-0 top-0 h-full w-72 bg-gray-50 dark:bg-gray-900 border-l border-gray-300 dark:border-gray-700 shadow-lg z-10 flex flex-col">
+    <div className="fixed top-4 right-4 bottom-4 w-72 z-40 flex flex-col bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 rounded-xl shadow-2xl">
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
         <h3 className="font-semibold text-gray-800 dark:text-gray-100 text-sm">Edge Properties</h3>
         <div className="flex gap-1">

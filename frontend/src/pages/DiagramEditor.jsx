@@ -4,7 +4,9 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import DiagramCanvas from "../components/canvas/DiagramCanvas";
 import AIChatPanel from "../components/chat/AIChatPanel";
 import ComponentSidebar from "../components/sidebar/ComponentSidebar";
-import Toolbar from "../components/toolbar/Toolbar";
+import HamburgerMenu from "../components/toolbar/HamburgerMenu";
+import FloatingControls from "../components/canvas/FloatingControls";
+import VersionHistoryPanel from "../components/toolbar/VersionHistoryPanel";
 import AuthModal from "../components/auth/AuthModal";
 import { useWebSocket } from "../hooks/useWebSocket";
 import { useDiagramStore } from "../store/diagramStore";
@@ -87,15 +89,16 @@ function DiagramEditorInner({ shareToken, initialDiagramId }) {
   }, [diagramId]);
 
   useKeyboardShortcuts(shareToken);
+  const isHistoryOpen = useUIStore((s) => s.isHistoryOpen);
 
   return (
-    <div className="flex flex-col h-full w-full">
-      <Toolbar shareToken={shareToken} />
-      <div className="flex flex-1 overflow-hidden">
-        <ComponentSidebar />
-        <CanvasWithWS shareToken={shareToken} />
-        <AIChatPanel />
-      </div>
+    <div className="relative w-full h-full">
+      <CanvasWithWS shareToken={shareToken} />
+      <HamburgerMenu shareToken={shareToken} />
+      <ComponentSidebar />
+      <AIChatPanel />
+      <FloatingControls />
+      {isHistoryOpen && <VersionHistoryPanel />}
       <AuthModal />
     </div>
   );
