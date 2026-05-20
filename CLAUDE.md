@@ -102,7 +102,9 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 rounded-xl shadow-2xl
 ```
 
-**uiStore** also has `isMenuOpen` + `toggleMenu` for the hamburger drawer.
+**uiStore** also has `isMenuOpen`, `toggleMenu`, and `closeMenu` for the hamburger drawer.
+
+**Hamburger menu auto-close behavior:** both the `☰` button and the drawer share a 300ms mouse-leave timer (`scheduleClose`/`cancelClose` via `closeTimer` ref). Entering either element cancels the timer — no flicker when moving between them. Outside-click (`mousedown` handler) also closes. `DiagramPicker` and `ExportMenu` sub-dropdowns close on mouse-leave (200ms timer, same pattern) — they do NOT call `closeMenu`, only their own `setOpen(false)`. They DO call `closeMenu()` when user selects an action (load, new, delete-confirm, export format).
 
 Light theme color system (do not flatten back to `-50`/white):
 - Canvas background: `bg-slate-200`, grid `#cbd5e1`
