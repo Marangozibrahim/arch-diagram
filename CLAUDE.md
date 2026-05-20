@@ -82,7 +82,7 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 **State:** four Zustand stores:
 - `diagramStore` — nodes, edges, viewport, undo/redo history, dirty flag, version number, userId (owner), clipboard, persistence actions. Key actions: `applyAIResult`, `loadDiagram`, `toDiagramData`, `markDirty`, `markSaved`, `setVersion`, `reset`, `undo`, `redo`, `commitNodePositions`, `copySelected`, `cutSelected`, `pasteClipboard`, `selectAll`, `tidyLayout`. Also contains 8 `applyRemote*` actions (`applyRemoteUpdateNode`, `applyRemoteAddNode`, `applyRemoteDeleteNode`, `applyRemoteAddEdge`, `applyRemoteUpdateEdge`, `applyRemoteDeleteEdge`, `applyRemoteCommitPositions`, `applyRemoteReplaceAll`) — these apply mutations from remote peers without pushing to undo history or setting `isDirty`. `reset()` clears all diagram state — called on logout to prevent data leaking between users.
 - `authStore` — `user` (null | `{id, username, email}`), `isLoading`, `isChecked`. `checkAuth()` called once on app mount; `isChecked` gates `PrivateRoute`. `logout()` calls `diagramStore.reset()` before clearing user.
-- `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference, `authModal` state (`isOpen`, `pendingAction`). `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other.
+- `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference, `authModal` state (`isOpen`, `pendingAction`). `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other. `closeHistory()` sets `isHistoryOpen: false` — called by `DiagramEditorInner` on every `diagramId` change to auto-close the panel when switching diagrams.
 - `collaborationStore` — real-time collaboration state: `mySession` (own session identity), `peers` (map of `session_id → { display_name, color, cursor }`) , `sendWs` (fn reference set by `CanvasWithWS` on connect). Kept separate from `uiStore` so 20fps cursor updates don't re-render unrelated components.
 
 **Theme:** dark/light toggle in top-right toolbar (Moon/Sun icon). Preference persisted in `localStorage`. Tailwind `darkMode: "class"` — `useTheme` hook applies `.dark` to `<html>`. All components have `dark:` variants.
@@ -131,7 +131,22 @@ Light theme color system (do not flatten back to `-50`/white):
 4. Create `src/components/canvas/nodes/XxxNode.jsx` (can be one-liner delegating to `BaseNode`)
 5. Register in `NODE_TYPES` in `DiagramCanvas.jsx` and `ExportRender.jsx`
 
-## WebSocket Protocol
+## Diagram CRUD (DiagramPicker)
+
+`DiagramPicker.jsx` in the toolbar — "Open" button opens a dropdown with full CRUD. Auth-gated (requires login).
+
+- **"+ New diagram"** at top → `reset()` → blank canvas
+- **Diagram list** — `GET /api/diagrams` on open. Click row → `load(id)`. Current diagram row highlighted blue.
+- **Delete** — trash icon revealed on row hover. Click shows inline confirm row ("Delete X?" + Delete/Cancel). Confirm calls `deleteDiagram(id)`. If deleted diagram is the current one, `reset()` is called first.
+- No inline rename — title edited via the toolbar input directly.
+
+`deleteDiagram(id)` is already in `api/diagrams.js` (`DELETE /api/diagrams/{id}`).
+
+## Dashboard (`/dashboard`)
+
+Not implemented. DiagramPicker dropdown is the diagram management surface.
+
+
 
 `WS /ws/diagrams/{id}` — server broadcasts typed ops to all other clients on the same diagram.
 
