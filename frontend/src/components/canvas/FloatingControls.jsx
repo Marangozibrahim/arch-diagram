@@ -15,13 +15,13 @@ export default function FloatingControls() {
   const btn = "p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400";
 
   return (
-    <div className="fixed bottom-6 left-6 z-40 flex items-center gap-2">
+    <div className="fixed bottom-6 left-4 z-40 flex items-center gap-2 w-56">
       {/* Zoom group */}
-      <div className={`flex items-center gap-0.5 px-2 py-1.5 rounded-lg shadow-lg ${GLASS}`}>
+      <div className={`flex flex-1 items-center gap-0.5 px-2 py-1.5 rounded-lg shadow-lg ${GLASS}`}>
         <button onClick={() => zoomOut({ duration: 200 })} className={btn} title="Zoom out">
           <Minus size={13} />
         </button>
-        <span className="text-xs font-mono w-10 text-center select-none text-gray-700 dark:text-gray-300">
+        <span className="text-xs font-mono flex-1 text-center select-none text-gray-700 dark:text-gray-300">
           {zoom}%
         </span>
         <button onClick={() => zoomIn({ duration: 200 })} className={btn} title="Zoom in">
