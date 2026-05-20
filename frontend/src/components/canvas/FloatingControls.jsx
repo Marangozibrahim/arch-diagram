@@ -12,30 +12,30 @@ export default function FloatingControls() {
   const historyIndex = useDiagramStore((s) => s.historyIndex);
   const historyLen = useDiagramStore((s) => s.history.length);
 
-  const btn = "p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400";
+  const btn = "p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400";
 
   return (
-    <div className="fixed bottom-6 left-4 z-40 flex items-center gap-2 w-56">
+    <div className="fixed bottom-[15px] left-4 z-40 flex items-center gap-2 w-56">
       {/* Zoom group */}
-      <div className={`flex flex-1 items-center gap-0.5 px-2 py-1.5 rounded-lg shadow-lg ${GLASS}`}>
+      <div className={`flex flex-1 items-center gap-0.5 px-2.5 py-2 rounded-lg shadow-lg ${GLASS}`}>
         <button onClick={() => zoomOut({ duration: 200 })} className={btn} title="Zoom out">
-          <Minus size={13} />
+          <Minus size={15} />
         </button>
-        <span className="text-xs font-mono flex-1 text-center select-none text-gray-700 dark:text-gray-300">
+        <span className="text-sm font-mono flex-1 text-center select-none text-gray-700 dark:text-gray-300">
           {zoom}%
         </span>
         <button onClick={() => zoomIn({ duration: 200 })} className={btn} title="Zoom in">
-          <Plus size={13} />
+          <Plus size={15} />
         </button>
       </div>
 
       {/* Undo/Redo group */}
-      <div className={`flex items-center gap-0.5 px-2 py-1.5 rounded-lg shadow-lg ${GLASS}`}>
+      <div className={`flex items-center gap-0.5 px-2.5 py-2 rounded-lg shadow-lg ${GLASS}`}>
         <button onClick={undo} disabled={historyIndex <= 0} className={btn} title="Undo (Ctrl+Z)">
-          <Undo2 size={13} />
+          <Undo2 size={15} />
         </button>
         <button onClick={redo} disabled={historyIndex >= historyLen - 1} className={btn} title="Redo (Ctrl+Y)">
-          <Redo2 size={13} />
+          <Redo2 size={15} />
         </button>
       </div>
     </div>
