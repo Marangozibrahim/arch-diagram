@@ -100,7 +100,7 @@ export default function BaseNode({ data, selected }) {
       </div>
 
       {propHint && (
-        <div className={`px-3 py-1 rounded-b-xl border-t ${colors.border} bg-white/70 dark:bg-black/20`}>
+        <div className={`px-3 py-1 rounded-b-xl border-t ${colors.border} bg-white/80 dark:bg-zinc-900`}>
           {editing === "prop" ? (
             <input
               ref={inputRef}
