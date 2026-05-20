@@ -214,9 +214,9 @@ export default function DiagramCanvas() {
         connectionRadius={60}
         selectionBoxStyle={{ border: "none", background: "transparent" }}
         proOptions={{ hideAttribution: true }}
-        className={isDark ? "bg-gray-950" : "bg-slate-200"}
+        className={isDark ? "bg-zinc-950" : "bg-slate-200"}
       >
-        <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
+        <Background gap={20} color={isDark ? "#27272a" : "#cbd5e1"} />
         <Panel position="bottom-right" style={{ marginBottom: "181px" }}>
           <AIChatFAB />
         </Panel>
@@ -224,8 +224,8 @@ export default function DiagramCanvas() {
           style={
             isDark
               ? {
-                  backgroundColor: "#0f172a",
-                  borderColor: "#334155",
+                  backgroundColor: "#09090b",
+                  borderColor: "#3f3f46",
                   boxShadow: "0 4px 6px -1px rgba(0,0,0,0.4)",
                 }
               : undefined

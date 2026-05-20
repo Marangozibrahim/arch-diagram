@@ -63,8 +63,8 @@ export default function BaseNode({ data, selected }) {
       `}
       onDoubleClick={() => setSelectedNode(data.id)}
     >
-      <Handle type="target" position={Position.Top} className="!bg-gray-400 dark:!bg-gray-500" />
-      <Handle type="target" position={Position.Left} className="!bg-gray-400 dark:!bg-gray-500" />
+      <Handle type="target" position={Position.Top} className="!bg-zinc-400 dark:!bg-zinc-500" />
+      <Handle type="target" position={Position.Left} className="!bg-zinc-400 dark:!bg-zinc-500" />
 
       <div className="px-3 pt-2.5 pb-1">
         <div className="mb-1.5">
@@ -85,11 +85,11 @@ export default function BaseNode({ data, selected }) {
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
-              className="flex-1 min-w-0 border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-sm font-semibold text-gray-800 dark:text-gray-100 bg-white dark:bg-gray-800 outline-none shadow-sm nodrag"
+              className="flex-1 min-w-0 border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-sm font-semibold text-gray-800 dark:text-zinc-100 bg-white dark:bg-zinc-800 outline-none shadow-sm nodrag"
             />
           ) : (
             <span
-              className="text-sm font-semibold text-gray-800 dark:text-gray-100 leading-tight truncate"
+              className="text-sm font-semibold text-gray-800 dark:text-zinc-100 leading-tight truncate"
               onDoubleClick={(e) => startEdit("label", e)}
               title="Double-click to edit"
             >
@@ -111,11 +111,11 @@ export default function BaseNode({ data, selected }) {
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
-              className="w-full border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-[11px] text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 outline-none shadow-sm nodrag"
+              className="w-full border border-blue-400 dark:border-blue-500 rounded px-1.5 py-0.5 text-[11px] text-gray-700 dark:text-zinc-200 bg-white dark:bg-zinc-800 outline-none shadow-sm nodrag"
             />
           ) : (
             <span
-              className="text-[11px] text-gray-500 dark:text-gray-400 truncate block"
+              className="text-[11px] text-gray-500 dark:text-zinc-400 truncate block"
               onDoubleClick={(e) => startEdit("prop", e)}
               title="Double-click to edit"
             >
@@ -125,8 +125,8 @@ export default function BaseNode({ data, selected }) {
         </div>
       )}
 
-      <Handle type="source" position={Position.Bottom} className="!bg-gray-400 dark:!bg-gray-500" />
-      <Handle type="source" position={Position.Right} className="!bg-gray-400 dark:!bg-gray-500" />
+      <Handle type="source" position={Position.Bottom} className="!bg-zinc-400 dark:!bg-zinc-500" />
+      <Handle type="source" position={Position.Right} className="!bg-zinc-400 dark:!bg-zinc-500" />
     </div>
   );
 }

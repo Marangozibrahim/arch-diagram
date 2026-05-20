@@ -6,7 +6,7 @@ import { useRequireAuth } from "../../hooks/useRequireAuth";
 import ChatMessage from "./ChatMessage";
 import LoadingSpinner from "../shared/LoadingSpinner";
 
-const GLASS = "bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60";
+const GLASS = "bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-gray-200/60 dark:border-zinc-700/60";
 
 export default function AIChatPanel() {
   const [prompt, setPrompt] = useState("");
@@ -40,29 +40,29 @@ export default function AIChatPanel() {
       {/* Chat panel — fixed bottom-right, above FAB+minimap */}
       {isChatOpen && (
         <div className={`fixed bottom-[229px] right-4 z-30 w-80 max-h-[calc(100vh-16rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
-          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-gray-700/60 shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-zinc-700/60 shrink-0">
             <div>
-              <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">AI Architect</h2>
-              <p className="text-xs text-gray-400 dark:text-gray-500">Describe your system</p>
+              <h2 className="text-sm font-semibold text-gray-800 dark:text-zinc-100">AI Architect</h2>
+              <p className="text-xs text-gray-400 dark:text-zinc-500">Describe your system</p>
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
             {chatHistory.length === 0 && (
               <div className="text-center py-8">
-                <p className="text-xs text-gray-400 dark:text-gray-500 leading-relaxed">
+                <p className="text-xs text-gray-400 dark:text-zinc-500 leading-relaxed">
                   Describe a system architecture in plain English. Claude will generate a meaningful diagram.
                 </p>
-                <p className="text-xs text-gray-300 dark:text-gray-600 mt-2">e.g. "E-commerce with API gateway, 3 services, PostgreSQL, Redis"</p>
+                <p className="text-xs text-gray-300 dark:text-zinc-600 mt-2">e.g. "E-commerce with API gateway, 3 services, PostgreSQL, Redis"</p>
               </div>
             )}
             {chatHistory.map((msg) => <ChatMessage key={msg.id} message={msg} />)}
             {isGenerating && (
               <div className="flex gap-2 items-center">
-                <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-zinc-700 flex items-center justify-center">
                   <LoadingSpinner size={12} />
                 </div>
-                <div className="bg-gray-100 dark:bg-gray-800 rounded-xl rounded-tl-sm px-3 py-2 text-sm text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                <div className="bg-gray-100 dark:bg-zinc-800 rounded-xl rounded-tl-sm px-3 py-2 text-sm text-gray-500 dark:text-zinc-400 flex items-center gap-2">
                   <LoadingSpinner size={12} /> Generating diagram...
                 </div>
               </div>
@@ -70,8 +70,8 @@ export default function AIChatPanel() {
             <div ref={bottomRef} />
           </div>
 
-          <div className="p-3 border-t border-gray-200/60 dark:border-gray-700/60 space-y-2 shrink-0">
-            <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 cursor-pointer">
+          <div className="p-3 border-t border-gray-200/60 dark:border-zinc-700/60 space-y-2 shrink-0">
+            <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-zinc-400 cursor-pointer">
               <input
                 type="checkbox"
                 checked={refineMode}
@@ -82,7 +82,7 @@ export default function AIChatPanel() {
             </label>
             <div className="flex gap-2">
               <textarea
-                className="flex-1 border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200"
+                className="flex-1 border border-gray-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-600 bg-white dark:bg-zinc-800 text-gray-800 dark:text-zinc-200"
                 rows={3}
                 placeholder="Describe your architecture... (Ctrl+Enter to send)"
                 value={prompt}
@@ -96,7 +96,7 @@ export default function AIChatPanel() {
                 <button
                   onClick={() => { setPrompt(lastPrompt); requireAuth(() => generate(lastPrompt, refineMode)).catch(() => {}); }}
                   disabled={isGenerating}
-                  className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 disabled:opacity-50 transition-colors"
+                  className="p-2 rounded-lg border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 disabled:opacity-50 transition-colors"
                   title="Regenerate"
                 >
                   <RefreshCw size={14} />

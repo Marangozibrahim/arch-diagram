@@ -4,7 +4,7 @@ import { useAuthStore } from "../../store/authStore";
 import { useUIStore } from "../../store/uiStore";
 
 const INPUT_CLS =
-  "w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-400 dark:focus:border-blue-500";
+  "w-full px-3 py-2 text-sm border border-gray-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-700 text-gray-700 dark:text-zinc-300 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-400 dark:focus:border-blue-500";
 
 export default function AuthModal() {
   const { isOpen, pendingAction } = useUIStore((s) => s.authModal);
@@ -80,10 +80,10 @@ export default function AuthModal() {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onMouseDown={(e) => { if (e.target === e.currentTarget) closeAuthModal(); }}
     >
-      <div className="w-full max-w-sm bg-white dark:bg-gray-800 rounded-xl border border-gray-300 dark:border-gray-700 shadow-xl p-8 relative mx-4">
+      <div className="w-full max-w-sm bg-white dark:bg-zinc-800 rounded-xl border border-gray-300 dark:border-zinc-700 shadow-xl p-8 relative mx-4">
         <button
           onClick={closeAuthModal}
-          className="absolute top-4 right-4 p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500 transition-colors"
+          className="absolute top-4 right-4 p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-700 text-gray-400 dark:text-zinc-500 transition-colors"
           aria-label="Close"
         >
           <X size={16} />
@@ -91,17 +91,17 @@ export default function AuthModal() {
 
         <div className="flex items-center gap-2 mb-6 justify-center">
           <Cpu size={20} className="text-blue-500" />
-          <span className="font-semibold text-gray-800 dark:text-gray-100">ArchDiagram</span>
+          <span className="font-semibold text-gray-800 dark:text-zinc-100">ArchDiagram</span>
         </div>
 
         {/* Tabs */}
-        <div className="flex mb-6 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+        <div className="flex mb-6 border border-gray-200 dark:border-zinc-700 rounded-lg overflow-hidden">
           <button
             onClick={() => { setTab("login"); setError(""); }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${
               tab === "login"
                 ? "bg-blue-500 text-white"
-                : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                : "text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-700"
             }`}
           >
             Sign in
@@ -111,7 +111,7 @@ export default function AuthModal() {
             className={`flex-1 py-2 text-sm font-medium transition-colors ${
               tab === "register"
                 ? "bg-blue-500 text-white"
-                : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                : "text-gray-600 dark:text-zinc-400 hover:bg-gray-50 dark:hover:bg-zinc-700"
             }`}
           >
             Register

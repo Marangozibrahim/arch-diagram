@@ -34,7 +34,7 @@ export default function ShareButton() {
       onClick={handleShare}
       disabled={loading}
       title="Copy share link"
-      className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors disabled:opacity-50"
+      className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-zinc-300 transition-colors disabled:opacity-50"
     >
       {copied ? (
         <Check size={12} className="text-green-500" />

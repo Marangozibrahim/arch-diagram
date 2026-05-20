@@ -42,17 +42,17 @@ export default function ImportModal({ onClose }) {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="bg-gray-50 dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-300 dark:border-gray-700 w-full max-w-lg mx-4 flex flex-col overflow-hidden">
+      <div className="bg-gray-50 dark:bg-zinc-900 rounded-xl shadow-2xl border border-gray-300 dark:border-zinc-700 w-full max-w-lg mx-4 flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">Import Diagram</h2>
-          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-zinc-700">
+          <h2 className="text-sm font-semibold text-gray-800 dark:text-zinc-100">Import Diagram</h2>
+          <button onClick={onClose} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 transition-colors">
             <X size={16} />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200 dark:border-gray-700">
+        <div className="flex border-b border-gray-200 dark:border-zinc-700">
           {[
             { id: "paste", icon: ClipboardPaste, label: "Paste JSON" },
             { id: "file",  icon: FileJson,       label: "Upload File" },
@@ -63,7 +63,7 @@ export default function ImportModal({ onClose }) {
               className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors ${
                 tab === id
                   ? "border-blue-500 text-blue-600 dark:text-blue-400"
-                  : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+                  : "border-transparent text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-gray-300"
               }`}
             >
               <Icon size={14} />
@@ -82,7 +82,7 @@ export default function ImportModal({ onClose }) {
                 onChange={(e) => { setJson(e.target.value); setError(""); }}
                 placeholder='{"nodes": [...], "edges": [...]}'
                 spellCheck={false}
-                className="w-full h-48 px-3 py-2 text-xs font-mono rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-200 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-600"
+                className="w-full h-48 px-3 py-2 text-xs font-mono rounded-lg border border-gray-200 dark:border-zinc-700 bg-gray-50 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 resize-none focus:outline-none focus:ring-1 focus:ring-blue-400 placeholder-gray-400 dark:placeholder-gray-600"
               />
               <button
                 onClick={() => tryImportJSON(json)}
@@ -103,11 +103,11 @@ export default function ImportModal({ onClose }) {
                 className={`flex flex-col items-center justify-center gap-3 h-40 rounded-lg border-2 border-dashed cursor-pointer transition-colors ${
                   dragging
                     ? "border-blue-400 bg-blue-50 dark:bg-blue-950/30"
-                    : "border-gray-300 dark:border-gray-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    : "border-gray-300 dark:border-zinc-600 hover:border-blue-400 hover:bg-gray-50 dark:hover:bg-zinc-800"
                 }`}
               >
-                <FileJson size={28} className="text-gray-400 dark:text-gray-500" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <FileJson size={28} className="text-gray-400 dark:text-zinc-500" />
+                <p className="text-sm text-gray-500 dark:text-zinc-400">
                   Drop JSON file here or <span className="text-blue-500 font-medium">browse</span>
                 </p>
               </div>

@@ -55,16 +55,16 @@ export default function VersionHistoryPanel() {
   };
 
   return (
-    <div className="fixed top-4 right-4 bottom-4 z-50 w-72 flex flex-col bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 rounded-xl shadow-2xl">
+    <div className="fixed top-4 right-4 bottom-4 z-50 w-72 flex flex-col bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-gray-200/60 dark:border-zinc-700/60 rounded-xl shadow-2xl">
       {/* Panel */}
       <div className="flex flex-col h-full">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-gray-700/60 shrink-0">
-          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-100">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-zinc-700/60 shrink-0">
+          <div className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-zinc-100">
             <History size={15} />
             Version History
           </div>
-          <button onClick={toggleHistory} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors">
+          <button onClick={toggleHistory} className="p-1 rounded hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-zinc-400 transition-colors">
             <X size={15} />
           </button>
         </div>
@@ -95,7 +95,7 @@ export default function VersionHistoryPanel() {
             <p className="m-4 text-xs text-red-500 bg-red-50 dark:bg-red-950/30 px-3 py-2 rounded-lg border border-red-200 dark:border-red-800">{error}</p>
           )}
           {!loading && !error && versions.length === 0 && (
-            <div className="flex flex-col items-center justify-center h-32 gap-2 text-gray-400 dark:text-gray-600">
+            <div className="flex flex-col items-center justify-center h-32 gap-2 text-gray-400 dark:text-zinc-600">
               <History size={24} />
               <p className="text-xs">No previous versions yet.</p>
               <p className="text-xs text-center px-6">Versions are created each time you save.</p>
@@ -104,14 +104,14 @@ export default function VersionHistoryPanel() {
           {versions.map((v) => (
             <div
               key={v.id}
-              className="group flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              className="group flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-zinc-800 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-gray-700 dark:text-gray-300">v{v.version_num}</span>
-                  <span className="text-xs text-gray-400 dark:text-gray-500 truncate">{fmt(v.snapshot_at)}</span>
+                  <span className="text-xs font-semibold text-gray-700 dark:text-zinc-300">v{v.version_num}</span>
+                  <span className="text-xs text-gray-400 dark:text-zinc-500 truncate">{fmt(v.snapshot_at)}</span>
                 </div>
-                <div className="text-xs text-gray-400 dark:text-gray-600 mt-0.5">
+                <div className="text-xs text-gray-400 dark:text-zinc-600 mt-0.5">
                   {v.data?.nodes?.length ?? 0} nodes · {v.data?.edges?.length ?? 0} edges
                 </div>
               </div>
@@ -133,8 +133,8 @@ export default function VersionHistoryPanel() {
         </div>
 
         {/* Footer note */}
-        <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 shrink-0">
-          <p className="text-xs text-gray-400 dark:text-gray-600">Restoring loads the version into the canvas. Save to keep it.</p>
+        <div className="px-4 py-3 border-t border-gray-200 dark:border-zinc-700 shrink-0">
+          <p className="text-xs text-gray-400 dark:text-zinc-600">Restoring loads the version into the canvas. Save to keep it.</p>
         </div>
       </div>
     </div>

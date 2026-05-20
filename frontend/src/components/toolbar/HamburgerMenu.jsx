@@ -14,7 +14,7 @@ import ThemeToggle from "./ThemeToggle";
 import ShareButton from "./ShareButton";
 import PresenceAvatars from "../collaboration/PresenceAvatars";
 
-const GLASS = "bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60";
+const GLASS = "bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-gray-200/60 dark:border-zinc-700/60";
 
 export default function HamburgerMenu({ shareToken = null }) {
   const { save } = useDiagram(shareToken);
@@ -56,7 +56,7 @@ export default function HamburgerMenu({ shareToken = null }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [isMenuOpen, toggleMenu]);
 
-  const iconBtn = "p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-gray-400";
+  const iconBtn = "p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-zinc-400";
 
   return (
     <>
@@ -65,9 +65,9 @@ export default function HamburgerMenu({ shareToken = null }) {
         ref={btnRef}
         onClick={toggleMenu}
         title={isMenuOpen ? "Close menu" : "Open menu"}
-        className={`fixed top-4 left-4 z-50 w-9 h-9 flex items-center justify-center rounded-xl ${GLASS} shadow-lg transition-colors hover:bg-white dark:hover:bg-gray-800`}
+        className={`fixed top-4 left-4 z-50 w-9 h-9 flex items-center justify-center rounded-xl ${GLASS} shadow-lg transition-colors hover:bg-white dark:hover:bg-zinc-800`}
       >
-        {isMenuOpen ? <X size={16} className="text-gray-700 dark:text-gray-300" /> : <Menu size={16} className="text-gray-700 dark:text-gray-300" />}
+        {isMenuOpen ? <X size={16} className="text-gray-700 dark:text-zinc-300" /> : <Menu size={16} className="text-gray-700 dark:text-zinc-300" />}
       </button>
 
       {/* Drawer — opens below the hamburger button */}
@@ -83,32 +83,32 @@ export default function HamburgerMenu({ shareToken = null }) {
           {/* Header */}
           <div className="flex items-center gap-2 pb-1">
             <Cpu size={16} className="text-blue-500 shrink-0" />
-            <span className="font-semibold text-gray-800 dark:text-gray-100 text-sm">ArchDiagram</span>
+            <span className="font-semibold text-gray-800 dark:text-zinc-100 text-sm">ArchDiagram</span>
             <div className="ml-auto">
               <PresenceAvatars />
             </div>
           </div>
 
-          <div className="h-px bg-gray-200/70 dark:bg-gray-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
 
           {/* Title + save dot */}
           <div className="flex items-center gap-2">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 border-b border-transparent hover:border-gray-200 dark:hover:border-gray-600 focus:border-blue-400 focus:outline-none text-sm text-gray-700 dark:text-gray-300 bg-transparent px-1 py-0.5 transition-colors"
+              className="flex-1 border-b border-transparent hover:border-gray-200 dark:hover:border-gray-600 focus:border-blue-400 focus:outline-none text-sm text-gray-700 dark:text-zinc-300 bg-transparent px-1 py-0.5 transition-colors"
               placeholder="Untitled Diagram"
             />
             {isDirty
               ? <button onClick={() => { requireAuth(save); }} title="Unsaved — click to save" className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0" />
-              : <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600 shrink-0" title="Saved" />
+              : <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-600 shrink-0" title="Saved" />
             }
           </div>
 
           {/* Diagram picker */}
           <DiagramPicker />
 
-          <div className="h-px bg-gray-200/70 dark:bg-gray-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
 
           {/* Edit controls */}
           <div className="flex items-center gap-1">
@@ -130,20 +130,20 @@ export default function HamburgerMenu({ shareToken = null }) {
             >
               <LayoutGrid size={14} />
             </button>
-            <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">Edit</span>
+            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">Edit</span>
           </div>
 
-          <div className="h-px bg-gray-200/70 dark:bg-gray-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
 
           {/* Share / Import / Export */}
           <div className="flex items-center gap-1">
             <ShareButton />
             <ImportButton />
             <ExportMenu />
-            <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">Share & Export</span>
+            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">Share & Export</span>
           </div>
 
-          <div className="h-px bg-gray-200/70 dark:bg-gray-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
 
           {/* History + Theme */}
           <div className="flex items-center gap-1">
@@ -156,15 +156,15 @@ export default function HamburgerMenu({ shareToken = null }) {
               <History size={14} />
             </button>
             <ThemeToggle />
-            <span className="text-xs text-gray-400 dark:text-gray-500 ml-1">View</span>
+            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">View</span>
           </div>
 
-          <div className="h-px bg-gray-200/70 dark:bg-gray-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
 
           {/* User */}
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-gray-500 dark:text-gray-400 flex-1 truncate">{user.username}</span>
+              <span className="text-xs text-gray-500 dark:text-zinc-400 flex-1 truncate">{user.username}</span>
               <button
                 onClick={logout}
                 title="Sign out"
@@ -176,7 +176,7 @@ export default function HamburgerMenu({ shareToken = null }) {
           ) : (
             <button
               onClick={() => openAuthModal(null)}
-              className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-gray-700 text-blue-500 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-zinc-700 text-blue-500 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
             >
               <LogIn size={13} />
               Sign in

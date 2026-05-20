@@ -28,24 +28,24 @@ html, body, #root {
 
 /* Dark theme: Controls panel */
 .dark .react-flow__controls {
-  background-color: #1e293b;
-  border: 1px solid #334155;
+  background-color: #27272a;
+  border: 1px solid #3f3f46;
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
   overflow: hidden;
 }
 
 .dark .react-flow__controls-button {
-  background-color: #1e293b;
-  border-bottom: 1px solid #334155;
-  color: #94a3b8;
-  fill: #94a3b8;
+  background-color: #27272a;
+  border-bottom: 1px solid #3f3f46;
+  color: #a1a1aa;
+  fill: #a1a1aa;
 }
 
 .dark .react-flow__controls-button:hover {
-  background-color: #334155;
-  color: #e2e8f0;
-  fill: #e2e8f0;
+  background-color: #3f3f46;
+  color: #e4e4e7;
+  fill: #e4e4e7;
 }
 
 .dark .react-flow__controls-button:last-child {
@@ -59,8 +59,8 @@ html, body, #root {
 
 /* Dark theme: MiniMap */
 .dark .react-flow__minimap {
-  background-color: #0f172a;
-  border: 1px solid #334155;
+  background-color: #09090b;
+  border: 1px solid #3f3f46;
   border-radius: 8px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
   overflow: hidden;

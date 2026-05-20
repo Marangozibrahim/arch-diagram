@@ -73,10 +73,10 @@ export default function AsyncEdge({ id, sourceX, sourceY, targetX, targetY, labe
               onBlur={commit}
               onKeyDown={onKeyDown}
               style={{ width: inputWidth }}
-              className="border border-sky-400 dark:border-sky-500 rounded px-1.5 py-0.5 text-[10px] text-sky-800 dark:text-sky-200 shadow-sm outline-none text-center bg-sky-50 dark:bg-gray-800"
+              className="border border-sky-400 dark:border-sky-500 rounded px-1.5 py-0.5 text-[10px] text-sky-800 dark:text-sky-200 shadow-sm outline-none text-center bg-sky-50 dark:bg-zinc-800"
             />
           ) : label ? (
-            <div className={`bg-sky-50 dark:bg-gray-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap transition-shadow ${hovered || selected ? "shadow-md ring-1 ring-sky-300 dark:ring-sky-600" : ""}`}>
+            <div className={`bg-sky-50 dark:bg-zinc-800 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 px-1.5 py-0.5 text-[10px] rounded shadow-sm cursor-pointer select-none whitespace-nowrap transition-shadow ${hovered || selected ? "shadow-md ring-1 ring-sky-300 dark:ring-sky-600" : ""}`}>
               {label}
             </div>
           ) : null}

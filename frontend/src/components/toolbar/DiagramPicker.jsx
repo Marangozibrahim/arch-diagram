@@ -93,7 +93,7 @@ export default function DiagramPicker() {
     >
       <button
         onClick={handleOpen}
-        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-gray-200 dark:border-zinc-700 hover:bg-gray-50 dark:hover:bg-zinc-800 text-gray-700 dark:text-zinc-300 transition-colors"
       >
         <FolderOpen size={14} />
         Open
@@ -101,27 +101,27 @@ export default function DiagramPicker() {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full mt-1 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50 w-72 max-h-80 overflow-y-auto">
+        <div className="absolute left-0 top-full mt-1 bg-gray-50 dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg shadow-lg py-1 z-50 w-72 max-h-80 overflow-y-auto">
           {/* New diagram */}
           <button
             onClick={handleNew}
-            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-blue-500 hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors"
           >
             <Plus size={14} />
             New diagram
           </button>
 
           {diagrams.length > 0 && (
-            <div className="my-1 border-t border-gray-200 dark:border-gray-700" />
+            <div className="my-1 border-t border-gray-200 dark:border-zinc-700" />
           )}
 
           {diagrams.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-gray-400 dark:text-gray-500">No saved diagrams</p>
+            <p className="px-3 py-2 text-sm text-gray-400 dark:text-zinc-500">No saved diagrams</p>
           ) : (
             diagrams.map((d) => (
               <div
                 key={d.id}
-                className={`flex items-center gap-1 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group ${
+                className={`flex items-center gap-1 px-3 py-2 hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors group ${
                   d.id === currentId ? "bg-blue-50 dark:bg-blue-950/30" : ""
                 }`}
               >
@@ -137,7 +137,7 @@ export default function DiagramPicker() {
                     </button>
                     <button
                       onClick={handleDeleteCancel}
-                      className="text-xs px-2 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                      className="text-xs px-2 py-0.5 rounded border border-gray-300 dark:border-zinc-600 text-gray-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-600 transition-colors"
                     >
                       Cancel
                     </button>
@@ -147,7 +147,7 @@ export default function DiagramPicker() {
                   <>
                     <button
                       onClick={() => handleLoad(d.id)}
-                      className="flex-1 text-left text-sm truncate text-gray-700 dark:text-gray-300"
+                      className="flex-1 text-left text-sm truncate text-gray-700 dark:text-zinc-300"
                     >
                       {d.title}
                     </button>
