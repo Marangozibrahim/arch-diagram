@@ -217,6 +217,8 @@ export default function DiagramCanvas() {
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
         <MiniMap
+          width={180}
+          height={120}
           style={
             isDark
               ? {
