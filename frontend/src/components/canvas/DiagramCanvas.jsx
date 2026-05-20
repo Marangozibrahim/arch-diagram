@@ -217,7 +217,7 @@ export default function DiagramCanvas() {
         className={isDark ? "bg-gray-950" : "bg-slate-200"}
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
-        <Panel position="bottom-right" style={{ marginBottom: "170px" }}>
+        <Panel position="bottom-right" style={{ marginBottom: "181px" }}>
           <AIChatFAB />
         </Panel>
         <MiniMap
