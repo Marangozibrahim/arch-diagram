@@ -1,4 +1,4 @@
-import { ReactFlow, Background, MiniMap, useReactFlow } from "@xyflow/react";
+import { ReactFlow, Background, MiniMap, Panel, useReactFlow } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useRef } from "react";
 import { useDiagramStore } from "../../store/diagramStore";
@@ -6,6 +6,7 @@ import { useUIStore } from "../../store/uiStore";
 import { useCollabStore } from "../../store/collaborationStore";
 import { COMPONENT_TYPES } from "../../utils/componentTypes";
 import RemoteCursors from "./overlays/RemoteCursors";
+import AIChatFAB from "../chat/AIChatFAB";
 
 import ServiceNode from "./nodes/ServiceNode";
 import DatabaseNode from "./nodes/DatabaseNode";
@@ -216,9 +217,10 @@ export default function DiagramCanvas() {
         className={isDark ? "bg-gray-950" : "bg-slate-200"}
       >
         <Background gap={20} color={isDark ? "#1e293b" : "#cbd5e1"} />
+        <Panel position="bottom-right" style={{ marginBottom: "170px" }}>
+          <AIChatFAB />
+        </Panel>
         <MiniMap
-          width={180}
-          height={120}
           style={
             isDark
               ? {

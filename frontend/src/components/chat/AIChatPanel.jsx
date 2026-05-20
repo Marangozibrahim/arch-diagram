@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, RefreshCw, MessageSquare, X } from "lucide-react";
+import { Send, RefreshCw } from "lucide-react";
 import { useAIGenerate } from "../../hooks/useAIGenerate";
 import { useUIStore } from "../../store/uiStore";
 import { useRequireAuth } from "../../hooks/useRequireAuth";
@@ -15,7 +15,6 @@ export default function AIChatPanel() {
   const chatHistory = useUIStore((s) => s.chatHistory);
   const isGenerating = useUIStore((s) => s.isGenerating);
   const isChatOpen = useUIStore((s) => s.isChatOpen);
-  const toggleChat = useUIStore((s) => s.toggleChat);
   const { generate } = useAIGenerate();
   const { requireAuth } = useRequireAuth();
   const bottomRef = useRef(null);
@@ -38,22 +37,9 @@ export default function AIChatPanel() {
 
   return (
     <>
-      {/* FAB toggle button — bottom-right, above minimap */}
-      <button
-        onClick={toggleChat}
-        title={isChatOpen ? "Close AI chat" : "Open AI chat"}
-        style={{ bottom: "144px", right: "86px" }}
-        className={`fixed z-40 w-10 h-10 rounded-full ${GLASS} shadow-lg flex items-center justify-center hover:bg-white dark:hover:bg-gray-800 transition-colors`}
-      >
-        {isChatOpen
-          ? <X size={16} className="text-gray-700 dark:text-gray-300" />
-          : <MessageSquare size={16} className="text-blue-500" />
-        }
-      </button>
-
-      {/* Chat panel — anchored above FAB, bottom-right */}
+      {/* Chat panel — fixed bottom-right, above FAB+minimap */}
       {isChatOpen && (
-        <div style={{ bottom: "192px", right: "16px" }} className={`fixed z-30 w-80 max-h-[calc(100vh-16rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
+        <div className={`fixed bottom-[260px] right-4 z-30 w-80 max-h-[calc(100vh-20rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-gray-700/60 shrink-0">
             <div>
               <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">AI Architect</h2>
