@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { Menu, X, Cpu, Undo, Redo, LayoutGrid, History, LogOut, LogIn } from "lucide-react";
 import { useReactFlow } from "@xyflow/react";
 import { useDiagram } from "../../hooks/useDiagram";
@@ -40,6 +40,17 @@ export default function HamburgerMenu({ shareToken = null }) {
 
   const drawerRef = useRef(null);
   const btnRef = useRef(null);
+  const closeTimer = useRef(null);
+
+  const scheduleClose = useCallback(() => {
+    closeTimer.current = setTimeout(() => {
+      if (isMenuOpen) toggleMenu();
+    }, 300);
+  }, [isMenuOpen, toggleMenu]);
+
+  const cancelClose = useCallback(() => {
+    clearTimeout(closeTimer.current);
+  }, []);
 
   // Close on outside click
   useEffect(() => {
@@ -64,6 +75,8 @@ export default function HamburgerMenu({ shareToken = null }) {
       <button
         ref={btnRef}
         onClick={toggleMenu}
+        onMouseEnter={cancelClose}
+        onMouseLeave={scheduleClose}
         title={isMenuOpen ? "Close menu" : "Open menu"}
         className={`fixed top-4 left-4 z-50 w-9 h-9 flex items-center justify-center rounded-xl ${GLASS} shadow-lg transition-colors hover:bg-white dark:hover:bg-zinc-800`}
       >
@@ -73,6 +86,8 @@ export default function HamburgerMenu({ shareToken = null }) {
       {/* Drawer — opens below the hamburger button */}
       <div
         ref={drawerRef}
+        onMouseEnter={cancelClose}
+        onMouseLeave={scheduleClose}
         className={`fixed top-14 left-4 z-50 w-72 rounded-xl shadow-2xl transition-all duration-150 ${GLASS} ${
           isMenuOpen
             ? "opacity-100 scale-100 pointer-events-auto"
