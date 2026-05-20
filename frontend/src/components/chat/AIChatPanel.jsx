@@ -38,11 +38,11 @@ export default function AIChatPanel() {
 
   return (
     <>
-      {/* FAB toggle button — always visible, bottom-left */}
+      {/* FAB toggle button — bottom-right, above minimap */}
       <button
         onClick={toggleChat}
         title={isChatOpen ? "Close AI chat" : "Open AI chat"}
-        className={`fixed bottom-6 left-4 z-40 w-10 h-10 rounded-full ${GLASS} shadow-lg flex items-center justify-center hover:bg-white dark:hover:bg-gray-800 transition-colors`}
+        className={`fixed bottom-32 right-4 z-40 w-10 h-10 rounded-full ${GLASS} shadow-lg flex items-center justify-center hover:bg-white dark:hover:bg-gray-800 transition-colors`}
       >
         {isChatOpen
           ? <X size={16} className="text-gray-700 dark:text-gray-300" />
@@ -50,9 +50,9 @@ export default function AIChatPanel() {
         }
       </button>
 
-      {/* Chat panel — anchored above FAB, bottom-left */}
+      {/* Chat panel — anchored above FAB, bottom-right */}
       {isChatOpen && (
-        <div className={`fixed bottom-20 left-4 z-30 w-80 max-h-[calc(100vh-8rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
+        <div className={`fixed bottom-48 right-4 z-30 w-80 max-h-[calc(100vh-14rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200/60 dark:border-gray-700/60 shrink-0">
             <div>
               <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">AI Architect</h2>

@@ -70,10 +70,10 @@ export default function HamburgerMenu({ shareToken = null }) {
         {isMenuOpen ? <X size={16} className="text-gray-700 dark:text-gray-300" /> : <Menu size={16} className="text-gray-700 dark:text-gray-300" />}
       </button>
 
-      {/* Drawer */}
+      {/* Drawer — opens below the hamburger button */}
       <div
         ref={drawerRef}
-        className={`fixed top-4 left-14 z-50 w-72 rounded-xl shadow-2xl transition-all duration-150 ${GLASS} ${
+        className={`fixed top-14 left-4 z-50 w-72 rounded-xl shadow-2xl transition-all duration-150 ${GLASS} ${
           isMenuOpen
             ? "opacity-100 scale-100 pointer-events-auto"
             : "opacity-0 scale-95 pointer-events-none"
