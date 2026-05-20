@@ -49,7 +49,6 @@ export default function DiagramPicker() {
     closeTimer.current = setTimeout(() => {
       setOpen(false);
       setDeletingId(null);
-      closeMenu();
     }, 200);
   };
 

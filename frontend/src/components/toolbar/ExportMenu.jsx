@@ -21,7 +21,9 @@ export default function ExportMenu() {
   }, []);
 
   const handleMouseLeave = () => {
-    closeTimer.current = setTimeout(() => setOpen(false), 200);
+    closeTimer.current = setTimeout(() => {
+      setOpen(false);
+    }, 200);
   };
   const handleMouseEnter = () => clearTimeout(closeTimer.current);
 
