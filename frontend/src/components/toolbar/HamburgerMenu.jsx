@@ -1,21 +1,178 @@
-import { useEffect, useRef, useCallback } from "react";
-import { Menu, X, Cpu, Undo, Redo, LayoutGrid, History, LogOut, LogIn } from "lucide-react";
-import { useReactFlow } from "@xyflow/react";
+import { useEffect, useRef, useCallback, useState } from "react";
+import {
+  Menu, X, FolderOpen, Plus, History, Share2, Check,
+  Upload, Download, Sun, Moon, LogOut, LogIn, Trash2, ChevronRight,
+} from "lucide-react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
 import { useAuthStore } from "../../store/authStore";
-import { useCollabStore } from "../../store/collaborationStore";
 import { useRequireAuth } from "../../hooks/useRequireAuth";
-import ExportMenu from "./ExportMenu";
-import ImportButton from "./ImportButton";
-import DiagramPicker from "./DiagramPicker";
-import ThemeToggle from "./ThemeToggle";
-import ShareButton from "./ShareButton";
+import { useExport } from "../../hooks/useExport";
+import { listDiagrams, deleteDiagram, createShareLink } from "../../api/diagrams";
+import ImportModal from "./ImportModal";
 import PresenceAvatars from "../collaboration/PresenceAvatars";
+import LoadingSpinner from "../shared/LoadingSpinner";
 
-const GLASS = "bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border border-gray-200/60 dark:border-zinc-700/60";
+const GLASS =
+  "bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-gray-200/60 dark:border-zinc-700/60";
 
+const ROW =
+  "w-full flex items-center gap-3 px-3 py-2 text-sm text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors rounded-lg";
+
+const ICON = "shrink-0 text-gray-500 dark:text-zinc-400";
+
+// ─── Flyout wrapper — opens to the right on hover ───────────────────────────
+function FlyoutRow({ trigger, children, disabled = false }) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef(null);
+
+  const enter = () => { clearTimeout(timer.current); if (!disabled) setOpen(true); };
+  const leave = () => { timer.current = setTimeout(() => setOpen(false), 150); };
+
+  return (
+    <div className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+      {/* trigger row — highlight when flyout open */}
+      <div className={open ? "rounded-lg bg-gray-100 dark:bg-zinc-800" : ""}>
+        {trigger(open)}
+      </div>
+      {/* flyout */}
+      {open && (
+        <div
+          className={`absolute left-full top-0 ml-1 z-50 rounded-xl shadow-2xl ${GLASS} min-w-[200px]`}
+          onMouseEnter={enter}
+          onMouseLeave={leave}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Open Diagrams sub-panel ────────────────────────────────────────────────
+function DiagramsPanel({ onClose }) {
+  const [diagrams, setDiagrams] = useState([]);
+  const [deletingId, setDeletingId] = useState(null);
+  const { load } = useDiagram();
+  const reset = useDiagramStore((s) => s.reset);
+  const currentId = useDiagramStore((s) => s.diagramId);
+  const closeMenu = useUIStore((s) => s.closeMenu);
+
+  useEffect(() => {
+    listDiagrams().then(setDiagrams).catch(() => {});
+  }, []);
+
+  const handleNew = () => { reset(); onClose(); closeMenu(); };
+  const handleLoad = (id) => {
+    if (id !== currentId) load(id);
+    onClose();
+    closeMenu();
+  };
+  const handleDeleteConfirm = async (e, id) => {
+    e.stopPropagation();
+    try {
+      await deleteDiagram(id);
+      if (id === currentId) reset();
+      setDiagrams((p) => p.filter((d) => d.id !== id));
+    } catch {}
+    setDeletingId(null);
+    onClose();
+    closeMenu();
+  };
+
+  return (
+    <div className="py-1">
+      <button onClick={handleNew} className={ROW}>
+        <Plus size={14} className="text-blue-500 shrink-0" />
+        <span>New diagram</span>
+      </button>
+
+      {diagrams.length > 0 && (
+        <div className="my-1 border-t border-gray-200 dark:border-zinc-700" />
+      )}
+
+      {diagrams.length === 0 ? (
+        <p className="px-3 py-2 text-xs text-gray-400 dark:text-zinc-500">No saved diagrams</p>
+      ) : (
+        diagrams.map((d) => (
+          <div
+            key={d.id}
+            className={`flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 group transition-colors ${
+              d.id === currentId ? "bg-blue-50 dark:bg-blue-950/30" : ""
+            }`}
+          >
+            {deletingId === d.id ? (
+              <div className="flex items-center gap-2 w-full">
+                <span className="text-xs text-red-500 flex-1">Delete "{d.title}"?</span>
+                <button
+                  onClick={(e) => handleDeleteConfirm(e, d.id)}
+                  className="text-xs px-2 py-0.5 rounded bg-red-500 text-white hover:bg-red-600"
+                >
+                  Delete
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setDeletingId(null); }}
+                  className="text-xs px-2 py-0.5 rounded border border-gray-300 dark:border-zinc-600 text-gray-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-600"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <>
+                <button
+                  onClick={() => handleLoad(d.id)}
+                  className="flex-1 text-left text-sm truncate text-gray-700 dark:text-zinc-300"
+                >
+                  {d.title}
+                </button>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setDeletingId(d.id); }}
+                  className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-gray-400 hover:text-red-500 transition-all shrink-0"
+                  title="Delete"
+                >
+                  <Trash2 size={12} />
+                </button>
+              </>
+            )}
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+// ─── Export sub-panel ───────────────────────────────────────────────────────
+function ExportPanel({ onClose }) {
+  const { doExport } = useExport();
+  const exportStatus = useUIStore((s) => s.exportStatus);
+  const closeMenu = useUIStore((s) => s.closeMenu);
+  const diagramId = useDiagramStore((s) => s.diagramId);
+
+  const handle = (fmt) => { onClose(); closeMenu(); doExport(fmt); };
+
+  return (
+    <div className="py-1">
+      {["json", "png", "svg"].map((fmt) => (
+        <button
+          key={fmt}
+          onClick={() => handle(fmt)}
+          disabled={!diagramId || exportStatus === "loading"}
+          className={ROW + " disabled:opacity-40 disabled:cursor-not-allowed uppercase"}
+        >
+          {exportStatus === "loading" ? (
+            <LoadingSpinner size={14} />
+          ) : (
+            <Download size={14} className={ICON} />
+          )}
+          <span>{fmt}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ─── Main component ─────────────────────────────────────────────────────────
 export default function HamburgerMenu({ shareToken = null }) {
   const { save } = useDiagram(shareToken);
   const { requireAuth } = useRequireAuth();
@@ -25,18 +182,25 @@ export default function HamburgerMenu({ shareToken = null }) {
   const setTitle = useDiagramStore((s) => s.setTitle);
   const isDirty = useDiagramStore((s) => s.isDirty);
   const diagramId = useDiagramStore((s) => s.diagramId);
-  const undo = useDiagramStore((s) => s.undo);
-  const redo = useDiagramStore((s) => s.redo);
-  const historyIndex = useDiagramStore((s) => s.historyIndex);
-  const history = useDiagramStore((s) => s.history);
-  const nodes = useDiagramStore((s) => s.nodes);
-  const tidyLayout = useDiagramStore((s) => s.tidyLayout);
+  const diagramUserId = useDiagramStore((s) => s.userId);
   const isHistoryOpen = useUIStore((s) => s.isHistoryOpen);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
   const isMenuOpen = useUIStore((s) => s.isMenuOpen);
   const toggleMenu = useUIStore((s) => s.toggleMenu);
-  const sendWs = useCollabStore((s) => s.sendWs);
-  const { fitView } = useReactFlow();
+  const theme = useUIStore((s) => s.theme);
+  const setTheme = useUIStore((s) => s.setTheme);
+
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+  // Share state
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const canShare = !!(diagramId && user && diagramUserId === user?.id);
+
+  // Import modal
+  const [importOpen, setImportOpen] = useState(false);
 
   const drawerRef = useRef(null);
   const btnRef = useRef(null);
@@ -67,7 +231,18 @@ export default function HamburgerMenu({ shareToken = null }) {
     return () => document.removeEventListener("mousedown", handler);
   }, [isMenuOpen, toggleMenu]);
 
-  const iconBtn = "p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700 disabled:opacity-30 transition-colors text-gray-600 dark:text-zinc-400";
+  const handleShare = async () => {
+    if (!canShare) return;
+    setShareLoading(true);
+    try {
+      const { token } = await createShareLink(diagramId);
+      const url = `${window.location.origin}/join/${token}`;
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {}
+    finally { setShareLoading(false); }
+  };
 
   return (
     <>
@@ -80,110 +255,138 @@ export default function HamburgerMenu({ shareToken = null }) {
         title={isMenuOpen ? "Close menu" : "Open menu"}
         className={`fixed top-4 left-4 z-50 w-9 h-9 flex items-center justify-center rounded-xl ${GLASS} shadow-lg transition-colors hover:bg-white dark:hover:bg-zinc-800`}
       >
-        {isMenuOpen ? <X size={16} className="text-gray-700 dark:text-zinc-300" /> : <Menu size={16} className="text-gray-700 dark:text-zinc-300" />}
+        {isMenuOpen
+          ? <X size={16} className="text-gray-700 dark:text-zinc-300" />
+          : <Menu size={16} className="text-gray-700 dark:text-zinc-300" />}
       </button>
 
-      {/* Drawer — opens below the hamburger button */}
+      {/* Dropdown */}
       <div
         ref={drawerRef}
         onMouseEnter={cancelClose}
         onMouseLeave={scheduleClose}
-        className={`fixed top-14 left-4 z-50 w-72 rounded-xl shadow-2xl transition-all duration-150 ${GLASS} ${
+        className={`fixed top-14 left-4 z-50 w-64 rounded-xl shadow-2xl transition-all duration-150 ${GLASS} ${
           isMenuOpen
             ? "opacity-100 scale-100 pointer-events-auto"
             : "opacity-0 scale-95 pointer-events-none"
         }`}
       >
-        <div className="p-4 space-y-3">
-          {/* Header */}
-          <div className="flex items-center gap-2 pb-1">
-            <Cpu size={16} className="text-blue-500 shrink-0" />
-            <span className="font-semibold text-gray-800 dark:text-zinc-100 text-sm">ArchDiagram</span>
-            <div className="ml-auto">
-              <PresenceAvatars />
-            </div>
-          </div>
+        <div className="p-2 space-y-0.5">
 
-          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
-
-          {/* Title + save dot */}
-          <div className="flex items-center gap-2">
+          {/* Title row */}
+          <div className="flex items-center gap-2 px-3 py-2">
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 border-b border-transparent hover:border-gray-200 dark:hover:border-gray-600 focus:border-blue-400 focus:outline-none text-sm text-gray-700 dark:text-zinc-300 bg-transparent px-1 py-0.5 transition-colors"
+              className="flex-1 min-w-0 border-b border-transparent hover:border-gray-200 dark:hover:border-gray-600 focus:border-blue-400 focus:outline-none text-sm text-gray-700 dark:text-zinc-300 bg-transparent px-0.5 py-0.5 transition-colors"
               placeholder="Untitled Diagram"
             />
-            {isDirty
-              ? <button onClick={() => { requireAuth(save); }} title="Unsaved — click to save" className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0" />
-              : <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-600 shrink-0" title="Saved" />
-            }
+            {isDirty ? (
+              <button
+                onClick={() => { requireAuth(save); }}
+                title="Unsaved — click to save"
+                className="w-2 h-2 rounded-full bg-orange-400 hover:bg-orange-500 transition-colors shrink-0"
+              />
+            ) : (
+              <span className="w-2 h-2 rounded-full bg-gray-300 dark:bg-zinc-600 shrink-0" title="Saved" />
+            )}
+            <PresenceAvatars />
           </div>
 
-          {/* Diagram picker */}
-          <DiagramPicker />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70 mx-1" />
 
-          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
+          {/* Open diagrams */}
+          <FlyoutRow
+            trigger={(open) => (
+              <button
+                className={ROW + " justify-between"}
+                onClick={() => requireAuth(() => {})}
+              >
+                <span className="flex items-center gap-3">
+                  <FolderOpen size={15} className={ICON} />
+                  Open
+                </span>
+                <ChevronRight size={13} className={ICON} />
+              </button>
+            )}
+          >
+            <div className="p-2 max-h-72 overflow-y-auto min-w-[220px]">
+              <DiagramsPanel onClose={() => {}} />
+            </div>
+          </FlyoutRow>
 
-          {/* Edit controls */}
-          <div className="flex items-center gap-1">
-            <button onClick={undo} disabled={historyIndex <= 0} className={iconBtn} title="Undo">
-              <Undo size={14} />
-            </button>
-            <button onClick={redo} disabled={historyIndex >= history.length - 1} className={iconBtn} title="Redo">
-              <Redo size={14} />
-            </button>
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70 mx-1" />
+
+          {/* Share */}
+          {canShare && (
             <button
-              onClick={() => {
-                const positioned = tidyLayout();
-                if (positioned.length) sendWs?.("commit_positions", { nodes: positioned.map((n) => ({ id: n.id, position: n.position })) });
-                setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50);
-              }}
-              disabled={!nodes.length}
-              className={iconBtn}
-              title="Tidy layout (Ctrl+Shift+F)"
+              onClick={handleShare}
+              disabled={shareLoading}
+              className={ROW + " disabled:opacity-50"}
             >
-              <LayoutGrid size={14} />
+              {shareCopied
+                ? <Check size={15} className="text-green-500 shrink-0" />
+                : <Share2 size={15} className={ICON} />}
+              <span>{shareCopied ? "Link copied!" : "Copy share link"}</span>
             </button>
-            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">Edit</span>
-          </div>
+          )}
 
-          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
+          {/* Import */}
+          <button className={ROW} onClick={() => { setImportOpen(true); }}>
+            <Upload size={15} className={ICON} />
+            <span>Import</span>
+          </button>
 
-          {/* Share / Import / Export */}
-          <div className="flex items-center gap-1">
-            <ShareButton />
-            <ImportButton />
-            <ExportMenu />
-            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">Share & Export</span>
-          </div>
+          {/* Export */}
+          <FlyoutRow
+            trigger={(open) => (
+              <button className={ROW + " justify-between"} tabIndex={-1}>
+                <span className="flex items-center gap-3">
+                  <Download size={15} className={ICON} />
+                  Export
+                </span>
+                <ChevronRight size={13} className={ICON} />
+              </button>
+            )}
+          >
+            <div className="p-2">
+              <ExportPanel onClose={() => {}} />
+            </div>
+          </FlyoutRow>
 
-          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70 mx-1" />
 
-          {/* History + Theme */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={toggleHistory}
-              disabled={!diagramId}
-              title="Version history (Ctrl+H)"
-              className={`${iconBtn} ${isHistoryOpen ? "bg-blue-50 dark:bg-blue-950/40 text-blue-500" : ""}`}
-            >
-              <History size={14} />
-            </button>
-            <ThemeToggle />
-            <span className="text-xs text-gray-400 dark:text-zinc-500 ml-1">View</span>
-          </div>
+          {/* History */}
+          <button
+            onClick={toggleHistory}
+            disabled={!diagramId}
+            className={ROW + ` disabled:opacity-40 ${isHistoryOpen ? "bg-blue-50 dark:bg-blue-950/40 text-blue-500" : ""}`}
+          >
+            <History size={15} className={isHistoryOpen ? "text-blue-500 shrink-0" : ICON} />
+            <span>Version history</span>
+          </button>
 
-          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70" />
+          {/* Theme */}
+          <button
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className={ROW}
+          >
+            {isDark
+              ? <Moon size={15} className={ICON} />
+              : <Sun size={15} className={ICON} />}
+            <span>{isDark ? "Light mode" : "Dark mode"}</span>
+          </button>
 
-          {/* User */}
+          <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70 mx-1" />
+
+          {/* User / auth */}
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 px-3 py-2">
               <span className="text-xs text-gray-500 dark:text-zinc-400 flex-1 truncate">{user.username}</span>
               <button
                 onClick={logout}
                 title="Sign out"
-                className={iconBtn}
+                className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-700 text-gray-500 dark:text-zinc-400 transition-colors"
               >
                 <LogOut size={14} />
               </button>
@@ -191,14 +394,17 @@ export default function HamburgerMenu({ shareToken = null }) {
           ) : (
             <button
               onClick={() => openAuthModal(null)}
-              className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-lg border border-gray-200 dark:border-zinc-700 text-blue-500 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors"
+              className={ROW}
             >
-              <LogIn size={13} />
-              Sign in
+              <LogIn size={15} className="text-blue-500 shrink-0" />
+              <span className="text-blue-500">Sign in</span>
             </button>
           )}
+
         </div>
       </div>
+
+      {importOpen && <ImportModal onClose={() => setImportOpen(false)} />}
     </>
   );
 }
