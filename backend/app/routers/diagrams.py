@@ -1,9 +1,10 @@
 import uuid
 
+import redis.asyncio as aioredis
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_db, get_optional_user, require_auth
+from app.dependencies import get_db, get_optional_user, get_redis, require_auth
 from app.models.user import User
 from app.schemas.diagram import DiagramCreate, DiagramOut, DiagramUpdate, DiagramVersionOut, ShareTokenOut
 from app.services import diagram_service
@@ -54,12 +55,22 @@ async def get_diagram_by_share_token(
 async def get_diagram(
     diagram_id: uuid.UUID,
     share_token: str | None = None,
+    export_token: str | None = None,
     db: AsyncSession = Depends(get_db),
+    redis: aioredis.Redis = Depends(get_redis),
     current_user: User | None = Depends(get_optional_user),
 ):
     diagram = await diagram_service.get_diagram(db, diagram_id)
     if not diagram:
         raise HTTPException(404, "Diagram not found")
+
+    # Export token: short-lived Redis key grants read-only access without session.
+    # Peek (don't consume) so React strict-mode double-invoke doesn't break it.
+    if export_token:
+        stored_id = await redis.get(f"export_token:{export_token}")
+        if stored_id and stored_id == str(diagram_id):
+            return diagram
+
     if not await diagram_service.check_diagram_access(db, diagram, current_user, share_token):
         raise HTTPException(403, "Access denied")
     return diagram

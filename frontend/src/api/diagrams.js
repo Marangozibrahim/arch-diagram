@@ -3,8 +3,10 @@ import client from "./client";
 export const listDiagrams = (limit = 20, offset = 0) =>
   client.get("/diagrams", { params: { limit, offset } }).then((r) => r.data);
 
-export const getDiagram = (id, shareToken = null) => {
-  const params = shareToken ? { share_token: shareToken } : {};
+export const getDiagram = (id, shareToken = null, exportToken = null) => {
+  const params = {};
+  if (shareToken) params.share_token = shareToken;
+  if (exportToken) params.export_token = exportToken;
   return client.get(`/diagrams/${id}`, { params }).then((r) => r.data);
 };
 

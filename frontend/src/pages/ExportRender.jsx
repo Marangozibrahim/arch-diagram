@@ -38,7 +38,8 @@ export default function ExportRender() {
   const edges = useDiagramStore((s) => s.edges);
 
   useEffect(() => {
-    getDiagram(diagramId).then(loadDiagram).catch(console.error);
+    const exportToken = searchParams.get("token");
+    getDiagram(diagramId, null, exportToken).then(loadDiagram).catch(console.error);
   }, [diagramId]);
 
   return (
