@@ -51,17 +51,12 @@ function FlyoutRow({ trigger, children, disabled = false }) {
 }
 
 // ─── Open Diagrams sub-panel ────────────────────────────────────────────────
-function DiagramsPanel({ onClose }) {
-  const [diagrams, setDiagrams] = useState([]);
+function DiagramsPanel({ diagrams, setDiagrams, onClose }) {
   const [deletingId, setDeletingId] = useState(null);
   const { load } = useDiagram();
   const reset = useDiagramStore((s) => s.reset);
   const currentId = useDiagramStore((s) => s.diagramId);
   const closeMenu = useUIStore((s) => s.closeMenu);
-
-  useEffect(() => {
-    listDiagrams().then(setDiagrams).catch(() => {});
-  }, []);
 
   const handleNew = () => { reset(); onClose(); closeMenu(); };
   const handleLoad = (id) => {
@@ -199,6 +194,14 @@ export default function HamburgerMenu({ shareToken = null }) {
   const [shareCopied, setShareCopied] = useState(false);
   const canShare = !!(diagramId && user && diagramUserId === user?.id);
 
+  // Diagrams list — fetch once when menu opens, not on every hover
+  const [diagrams, setDiagrams] = useState([]);
+  useEffect(() => {
+    if (isMenuOpen && user) {
+      listDiagrams().then(setDiagrams).catch(() => {});
+    }
+  }, [isMenuOpen, user]);
+
   // Import modal
   const [importOpen, setImportOpen] = useState(false);
 
@@ -311,7 +314,7 @@ export default function HamburgerMenu({ shareToken = null }) {
             )}
           >
             <div className="p-2 max-h-72 overflow-y-auto min-w-[220px]">
-              <DiagramsPanel onClose={() => {}} />
+              <DiagramsPanel diagrams={diagrams} setDiagrams={setDiagrams} onClose={() => {}} />
             </div>
           </FlyoutRow>
 
@@ -372,8 +375,8 @@ export default function HamburgerMenu({ shareToken = null }) {
             className={ROW}
           >
             {isDark
-              ? <Moon size={15} className={ICON} />
-              : <Sun size={15} className={ICON} />}
+              ? <Sun size={15} className={ICON} />
+              : <Moon size={15} className={ICON} />}
             <span>{isDark ? "Light mode" : "Dark mode"}</span>
           </button>
 
