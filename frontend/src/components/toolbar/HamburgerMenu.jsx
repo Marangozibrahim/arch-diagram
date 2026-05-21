@@ -388,7 +388,7 @@ export default function HamburgerMenu({ shareToken = null }) {
               <LayoutGrid size={15} className={ICON} />
               Tidy layout
             </span>
-            <kbd className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono tracking-tight">Ctrl+Shift+F</kbd>
+            <kbd className="text-sm text-gray-400 dark:text-zinc-500 font-mono">Ctrl+Shift+F</kbd>
           </button>
 
           {/* History */}
@@ -401,7 +401,7 @@ export default function HamburgerMenu({ shareToken = null }) {
               <History size={15} className={isHistoryOpen ? "text-blue-500 shrink-0" : ICON} />
               Version history
             </span>
-            <kbd className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono tracking-tight">Ctrl+H</kbd>
+            <kbd className="text-sm text-gray-400 dark:text-zinc-500 font-mono">Ctrl+H</kbd>
           </button>
 
           {/* Theme */}
