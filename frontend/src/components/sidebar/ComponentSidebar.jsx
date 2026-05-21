@@ -9,7 +9,7 @@ export default function ComponentSidebar() {
   const [collapsed, setCollapsed] = useState({});
 
   return (
-    <div className={`fixed top-16 left-4 z-40 w-56 max-h-[calc(100vh-5rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
+    <div className={`fixed top-16 left-4 z-40 w-56 max-h-[calc(100vh-9rem)] rounded-xl shadow-2xl ${GLASS} flex flex-col overflow-hidden`}>
       <div className="px-3 py-2.5 border-b border-gray-200/60 dark:border-zinc-700/60 shrink-0">
         <h2 className="text-xs font-semibold text-gray-500 dark:text-zinc-400 uppercase tracking-wide">Components</h2>
       </div>
