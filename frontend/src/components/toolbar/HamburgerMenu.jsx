@@ -2,6 +2,7 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import {
   Menu, X, FolderOpen, Plus, History, Share2, Check,
   Upload, Download, Sun, Moon, LogOut, LogIn, Trash2, ChevronRight,
+  FileJson, Image, FileCode,
 } from "lucide-react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
@@ -23,7 +24,7 @@ const ROW =
 const ICON = "shrink-0 text-gray-500 dark:text-zinc-400";
 
 // ─── Flyout wrapper — opens to the right on hover ───────────────────────────
-function FlyoutRow({ trigger, children, disabled = false }) {
+function FlyoutRow({ trigger, children, disabled = false, flyoutClass = "min-w-[200px]" }) {
   const [open, setOpen] = useState(false);
   const timer = useRef(null);
 
@@ -39,7 +40,7 @@ function FlyoutRow({ trigger, children, disabled = false }) {
       {/* flyout */}
       {open && (
         <div
-          className={`absolute left-full top-0 ml-1 z-50 rounded-xl shadow-2xl ${GLASS} min-w-[200px]`}
+          className={`absolute left-full top-0 ml-1 z-50 rounded-xl shadow-2xl ${GLASS} ${flyoutClass}`}
           onMouseEnter={enter}
           onMouseLeave={leave}
         >
@@ -146,21 +147,25 @@ function ExportPanel({ onClose }) {
 
   const handle = (fmt) => { onClose(); closeMenu(); doExport(fmt); };
 
+  const FORMATS = [
+    { fmt: "json", label: "JSON", icon: FileJson },
+    { fmt: "png",  label: "PNG",  icon: Image },
+    { fmt: "svg",  label: "SVG",  icon: FileCode },
+  ];
+
   return (
-    <div className="py-1">
-      {["json", "png", "svg"].map((fmt) => (
+    <div className="py-1 flex flex-col">
+      {FORMATS.map(({ fmt, label, icon: Icon }) => (
         <button
           key={fmt}
           onClick={() => handle(fmt)}
           disabled={!diagramId || exportStatus === "loading"}
-          className={ROW + " disabled:opacity-40 disabled:cursor-not-allowed uppercase"}
+          className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-zinc-300 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors rounded-lg disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
         >
-          {exportStatus === "loading" ? (
-            <LoadingSpinner size={14} />
-          ) : (
-            <Download size={14} className={ICON} />
-          )}
-          <span>{fmt}</span>
+          {exportStatus === "loading"
+            ? <LoadingSpinner size={14} />
+            : <Icon size={14} className={ICON} />}
+          <span>{label}</span>
         </button>
       ))}
     </div>
@@ -342,6 +347,7 @@ export default function HamburgerMenu({ shareToken = null }) {
 
           {/* Export */}
           <FlyoutRow
+            flyoutClass=""
             trigger={(open) => (
               <button className={ROW + " justify-between"} tabIndex={-1}>
                 <span className="flex items-center gap-3">
