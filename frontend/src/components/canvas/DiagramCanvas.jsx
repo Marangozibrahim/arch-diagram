@@ -65,6 +65,8 @@ export default function DiagramCanvas() {
   const addNode = useDiagramStore((s) => s.addNode);
   const setViewport = useDiagramStore((s) => s.setViewport);
   const commitNodePositions = useDiagramStore((s) => s.commitNodePositions);
+  const deleteNodes = useDiagramStore((s) => s.deleteNodes);
+  const deleteEdges = useDiagramStore((s) => s.deleteEdges);
   const setSelectedNode = useUIStore((s) => s.setSelectedNode);
   const setSelectedEdge = useUIStore((s) => s.setSelectedEdge);
   const selectedNodeId = useUIStore((s) => s.selectedNodeId);
@@ -116,22 +118,32 @@ export default function DiagramCanvas() {
 
   const handleNodesChange = useCallback(
     (changes) => {
-      onNodesChange(changes);
-      changes.forEach((c) => {
-        if (c.type === "remove") sendWs?.("delete_node", { id: c.id });
-      });
+      const removes = changes.filter((c) => c.type === "remove");
+      const others = changes.filter((c) => c.type !== "remove");
+      // Route removes through history-aware deleteNodes so undo works
+      if (removes.length) {
+        const ids = removes.map((c) => c.id);
+        deleteNodes(ids);
+        ids.forEach((id) => sendWs?.("delete_node", { id }));
+      }
+      if (others.length) onNodesChange(others);
     },
-    [onNodesChange, sendWs]
+    [onNodesChange, deleteNodes, sendWs]
   );
 
   const handleEdgesChange = useCallback(
     (changes) => {
-      onEdgesChange(changes);
-      changes.forEach((c) => {
-        if (c.type === "remove") sendWs?.("delete_edge", { id: c.id });
-      });
+      const removes = changes.filter((c) => c.type === "remove");
+      const others = changes.filter((c) => c.type !== "remove");
+      // Route removes through history-aware deleteEdges so undo works
+      if (removes.length) {
+        const ids = removes.map((c) => c.id);
+        deleteEdges(ids);
+        ids.forEach((id) => sendWs?.("delete_edge", { id }));
+      }
+      if (others.length) onEdgesChange(others);
     },
-    [onEdgesChange, sendWs]
+    [onEdgesChange, deleteEdges, sendWs]
   );
 
   const handleConnect = useCallback(

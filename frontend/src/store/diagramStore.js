@@ -115,6 +115,27 @@ export const useDiagramStore = create((set, get) => ({
       return { ...pushHistory(s, nextNodes, nextEdges), nodes: nextNodes, edges: nextEdges, isDirty: true };
     }),
 
+  deleteNodes: (ids) =>
+    set((s) => {
+      const idSet = new Set(ids);
+      const nextNodes = s.nodes.filter((n) => !idSet.has(n.id));
+      const nextEdges = s.edges.filter((e) => !idSet.has(e.source) && !idSet.has(e.target));
+      return { ...pushHistory(s, nextNodes, nextEdges), nodes: nextNodes, edges: nextEdges, isDirty: true };
+    }),
+
+  deleteEdge: (id) =>
+    set((s) => {
+      const nextEdges = s.edges.filter((e) => e.id !== id);
+      return { ...pushHistory(s, s.nodes, nextEdges), edges: nextEdges, isDirty: true };
+    }),
+
+  deleteEdges: (ids) =>
+    set((s) => {
+      const idSet = new Set(ids);
+      const nextEdges = s.edges.filter((e) => !idSet.has(e.id));
+      return { ...pushHistory(s, s.nodes, nextEdges), edges: nextEdges, isDirty: true };
+    }),
+
   loadDiagram: (diagram) => {
     const { id, title, data, version = null, user_id = null } = diagram;
     const { nodes: rawNodes = [], edges: rawEdges = [], viewport } = data;
