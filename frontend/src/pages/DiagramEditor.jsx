@@ -36,6 +36,7 @@ function useKeyboardShortcuts(shareToken) {
   const tidyLayout = useDiagramStore((s) => s.tidyLayout);
   const diagramId = useDiagramStore((s) => s.diagramId);
   const toggleHistory = useUIStore((s) => s.toggleHistory);
+  const openImport = useUIStore((s) => s.openImport);
   const sendWs = useCollabStore((s) => s.sendWs);
   const { fitView } = useReactFlow();
   useEffect(() => {
@@ -48,6 +49,7 @@ function useKeyboardShortcuts(shareToken) {
         tag === "SELECT" ||
         document.activeElement?.isContentEditable;
       if (e.key === "s") { e.preventDefault(); requireAuth(save); }
+      else if (!isEditing && e.key === "i") { e.preventDefault(); openImport(); }
       else if (!isEditing && e.key === "z") { e.preventDefault(); undo(); }
       else if (!isEditing && e.key === "y") { e.preventDefault(); redo(); }
       else if (!isEditing && e.key === "h" && diagramId) { e.preventDefault(); toggleHistory(); }
@@ -64,7 +66,7 @@ function useKeyboardShortcuts(shareToken) {
     };
     window.addEventListener("keydown", handler, true);
     return () => window.removeEventListener("keydown", handler, true);
-  }, [save, requireAuth, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, sendWs]);
+  }, [save, requireAuth, undo, redo, selectAll, copySelected, cutSelected, pasteClipboard, tidyLayout, fitView, diagramId, toggleHistory, openImport, sendWs]);
 }
 
 function DiagramEditorInner({ shareToken, initialDiagramId }) {

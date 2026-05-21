@@ -189,6 +189,9 @@ export default function HamburgerMenu({ shareToken = null }) {
   const toggleHistory = useUIStore((s) => s.toggleHistory);
   const isMenuOpen = useUIStore((s) => s.isMenuOpen);
   const toggleMenu = useUIStore((s) => s.toggleMenu);
+  const isImportOpen = useUIStore((s) => s.isImportOpen);
+  const openImport = useUIStore((s) => s.openImport);
+  const closeImport = useUIStore((s) => s.closeImport);
   const theme = useUIStore((s) => s.theme);
   const setTheme = useUIStore((s) => s.setTheme);
 
@@ -220,8 +223,7 @@ export default function HamburgerMenu({ shareToken = null }) {
     }
   }, [isMenuOpen, user]);
 
-  // Import modal
-  const [importOpen, setImportOpen] = useState(false);
+  // Import modal state lives in uiStore so keyboard shortcut can open it
 
   const drawerRef = useRef(null);
   const btnRef = useRef(null);
@@ -353,9 +355,12 @@ export default function HamburgerMenu({ shareToken = null }) {
           )}
 
           {/* Import */}
-          <button className={ROW} onClick={() => { setImportOpen(true); }}>
-            <Upload size={15} className={ICON} />
-            <span>Import</span>
+          <button className={ROW + " justify-between"} onClick={openImport}>
+            <span className="flex items-center gap-3">
+              <Upload size={15} className={ICON} />
+              Import
+            </span>
+            <kbd className="text-sm text-gray-400 dark:text-zinc-500 font-mono">Ctrl+I</kbd>
           </button>
 
           {/* Export */}
@@ -442,7 +447,7 @@ export default function HamburgerMenu({ shareToken = null }) {
         </div>
       </div>
 
-      {importOpen && <ImportModal onClose={() => setImportOpen(false)} />}
+      {isImportOpen && <ImportModal onClose={closeImport} />}
     </>
   );
 }

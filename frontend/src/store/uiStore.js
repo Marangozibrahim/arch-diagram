@@ -14,6 +14,7 @@ export const useUIStore = create((set) => ({
   theme: savedTheme,
   authModal: { isOpen: false, pendingAction: null },
   isMenuOpen: false,
+  isImportOpen: false,
 
   setSelectedNode: (id) => set({ selectedNodeId: id, selectedEdgeId: null }),
   setSelectedEdge: (id) => set({ selectedEdgeId: id, selectedNodeId: null }),
@@ -22,6 +23,8 @@ export const useUIStore = create((set) => ({
   toggleHistory: () => set((s) => ({ isHistoryOpen: !s.isHistoryOpen })),
   toggleMenu: () => set((s) => ({ isMenuOpen: !s.isMenuOpen })),
   closeMenu: () => set({ isMenuOpen: false }),
+  openImport: () => set({ isImportOpen: true }),
+  closeImport: () => set({ isImportOpen: false }),
   setGenerating: (v) => set({ isGenerating: v }),
   setExportStatus: (v) => set({ exportStatus: v }),
   setTheme: (v) => {
