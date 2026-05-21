@@ -80,7 +80,7 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 **React Flow node type naming convention:** backend type `"service"` → React Flow node type `"serviceNode"` → registered as `serviceNode: ServiceNode` in `NODE_TYPES`. The `NODE_TYPES` object in `DiagramCanvas.jsx` is defined **outside** the component — this is critical, changing it will cause all nodes to remount on every render.
 
 **State:** four Zustand stores:
-- `diagramStore` — nodes, edges, viewport, undo/redo history, dirty flag, version number, userId (owner), clipboard, persistence actions. Key actions: `applyAIResult`, `loadDiagram`, `toDiagramData`, `markDirty`, `markSaved`, `setVersion`, `reset`, `undo`, `redo`, `commitNodePositions`, `copySelected`, `cutSelected`, `pasteClipboard`, `selectAll`, `tidyLayout`. Also contains 8 `applyRemote*` actions (`applyRemoteUpdateNode`, `applyRemoteAddNode`, `applyRemoteDeleteNode`, `applyRemoteAddEdge`, `applyRemoteUpdateEdge`, `applyRemoteDeleteEdge`, `applyRemoteCommitPositions`, `applyRemoteReplaceAll`) — these apply mutations from remote peers without pushing to undo history or setting `isDirty`. `reset()` clears all diagram state — called on logout to prevent data leaking between users.
+- `diagramStore` — nodes, edges, viewport, undo/redo history, dirty flag, version number, userId (owner), clipboard, persistence actions. Key actions: `applyAIResult`, `loadDiagram`, `toDiagramData`, `markDirty`, `markSaved`, `setVersion`, `reset`, `undo`, `redo`, `commitNodePositions`, `copySelected`, `cutSelected`, `pasteClipboard`, `selectAll`, `tidyLayout`, `deleteNode`, `deleteNodes` (batch), `deleteEdge`, `deleteEdges` (batch). Also contains 8 `applyRemote*` actions (`applyRemoteUpdateNode`, `applyRemoteAddNode`, `applyRemoteDeleteNode`, `applyRemoteAddEdge`, `applyRemoteUpdateEdge`, `applyRemoteDeleteEdge`, `applyRemoteCommitPositions`, `applyRemoteReplaceAll`) — these apply mutations from remote peers without pushing to undo history or setting `isDirty`. `reset()` clears all diagram state — called on logout to prevent data leaking between users.
 - `authStore` — `user` (null | `{id, username, email}`), `isLoading`, `isChecked`. `checkAuth()` called once on app mount; `isChecked` gates `PrivateRoute`. `logout()` calls `diagramStore.reset()` before clearing user.
 - `uiStore` — selected node/edge, chat history, panel open states (`isChatOpen`, `isSidebarOpen`, `isHistoryOpen`), generating/export status, theme preference, `authModal` state (`isOpen`, `pendingAction`). `setSelectedNode` and `setSelectedEdge` are mutually exclusive — selecting one clears the other. `closeHistory()` sets `isHistoryOpen: false` — called by `DiagramEditorInner` on every `diagramId` change to auto-close the panel when switching diagrams.
 - `collaborationStore` — real-time collaboration state: `mySession` (own session identity), `peers` (map of `session_id → { display_name, color, cursor }`) , `sendWs` (fn reference set by `CanvasWithWS` on connect). Kept separate from `uiStore` so 20fps cursor updates don't re-render unrelated components.
@@ -102,7 +102,7 @@ React + Vite + Tailwind + Zustand + React Flow (`@xyflow/react`).
 bg-white/90 dark:bg-gray-900/90 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 rounded-xl shadow-2xl
 ```
 
-**uiStore** also has `isMenuOpen`, `toggleMenu`, and `closeMenu` for the hamburger drawer.
+**uiStore** also has `isMenuOpen`/`toggleMenu`/`closeMenu` for the hamburger drawer, and `isImportOpen`/`openImport`/`closeImport` for the import modal — state lives in store so the `Ctrl+I` keyboard shortcut can open it from `DiagramEditor` without prop drilling.
 
 **Hamburger menu auto-close behavior:** both the `☰` button and the drawer share a 300ms mouse-leave timer (`scheduleClose`/`cancelClose` via `closeTimer` ref). Entering either element cancels the timer — no flicker when moving between them. Outside-click (`mousedown` handler) also closes. `DiagramPicker` and `ExportMenu` sub-dropdowns close on mouse-leave (200ms timer, same pattern) — they do NOT call `closeMenu`, only their own `setOpen(false)`. They DO call `closeMenu()` when user selects an action (load, new, delete-confirm, export format).
 
@@ -113,7 +113,7 @@ Light theme color system (do not flatten back to `-50`/white):
 - Inputs/textareas: `bg-white`, `border-gray-300`
 - Dropdowns/modals: `bg-gray-50`, `border-gray-300`
 
-**Undo/redo:** `diagramStore.history` is a stack of `{ nodes, edges }` snapshots. `historyIndex` points to current state. Every mutation (`addNode`, `deleteNode`, `updateNode`, `onConnect`, `applyAIResult`, `commitNodePositions`) pushes to history. `commitNodePositions` is called on both `onNodeDragStop` and `onSelectionDragStop` to snapshot positions after drag (single or group). History seeded with `[{ nodes:[], edges:[] }]` so undo always returns to blank canvas.
+**Undo/redo:** `diagramStore.history` is a stack of `{ nodes, edges }` snapshots. `historyIndex` points to current state. Every mutation (`addNode`, `deleteNode`, `deleteNodes`, `deleteEdge`, `deleteEdges`, `updateNode`, `onConnect`, `applyAIResult`, `commitNodePositions`) pushes to history. `commitNodePositions` is called on both `onNodeDragStop` and `onSelectionDragStop` to snapshot positions after drag (single or group). History seeded with `[{ nodes:[], edges:[] }]` so undo always returns to blank canvas. **Delete key** deletes are routed through `deleteNodes`/`deleteEdges` (not `onNodesChange`) so they are undoable — `DiagramCanvas.handleNodesChange` intercepts `remove`-type changes and calls the store actions directly.
 
 **Multi-select + group move:** React Flow built-in selection. Hold `Shift` to add to selection. Drag on empty canvas to box-select (`selectionOnDrag`, `selectionMode="partial"` — node is selected if box overlaps any part of it). Drag any selected node to move the whole group. `onSelectionDragStop` calls `commitNodePositions` so group moves are undoable. `NodePropertiesPanel` only renders when exactly one node is selected (`selectedCount === 1`).
 
@@ -126,6 +126,7 @@ Light theme color system (do not flatten back to `-50`/white):
 
 **Keyboard shortcuts:** all wired in `DiagramEditor.jsx` via capture-phase listener. All shortcuts except `Ctrl+S` are suppressed when an INPUT, TEXTAREA, SELECT, or contenteditable is focused (covers import modal, chat, edge label inputs).
 - `Ctrl/Cmd+S` — save (always active)
+- `Ctrl/Cmd+I` — open import modal
 - `Ctrl/Cmd+Z` — undo
 - `Ctrl/Cmd+Y` — redo
 - `Ctrl/Cmd+A` — select all nodes
@@ -134,6 +135,8 @@ Light theme color system (do not flatten back to `-50`/white):
 - `Ctrl/Cmd+V` — paste clipboard; if pasted content is off-screen it is shifted to visible canvas center
 - `Ctrl/Cmd+H` — toggle version history panel (no-op without a saved diagram)
 - `Ctrl/Cmd+Shift+F` — tidy layout: re-applies dagre TB layout to all nodes, pushes undo, fits view
+
+Hamburger menu rows show faded `Ctrl+X` kbd hints on the right for: Import (`Ctrl+I`), Tidy layout (`Ctrl+Shift+F`), Version history (`Ctrl+H`).
 
 **Layout engine** (`utils/layoutEngine.js`): two exported functions — `applyLayout` (skips if nodes already positioned, used by AI generation) and `tidyLayout` (always re-layouts, used by tidy action). Both default to dagre `TB` direction with `ranksep: 80, nodesep: 50`. `tidyLayout` returns the repositioned nodes array so callers can broadcast `commit_positions` over WebSocket.
 
