@@ -2,12 +2,14 @@ import { useEffect, useRef, useCallback, useState } from "react";
 import {
   Menu, X, FolderOpen, Plus, History, Share2, Check,
   Upload, Download, Sun, Moon, LogOut, LogIn, Trash2, ChevronRight,
-  FileJson, Image, FileCode,
+  FileJson, Image, FileCode, LayoutGrid,
 } from "lucide-react";
+import { useReactFlow } from "@xyflow/react";
 import { useDiagram } from "../../hooks/useDiagram";
 import { useDiagramStore } from "../../store/diagramStore";
 import { useUIStore } from "../../store/uiStore";
 import { useAuthStore } from "../../store/authStore";
+import { useCollabStore } from "../../store/collaborationStore";
 import { useRequireAuth } from "../../hooks/useRequireAuth";
 import { useExport } from "../../hooks/useExport";
 import { listDiagrams, deleteDiagram, createShareLink } from "../../api/diagrams";
@@ -190,6 +192,17 @@ export default function HamburgerMenu({ shareToken = null }) {
   const theme = useUIStore((s) => s.theme);
   const setTheme = useUIStore((s) => s.setTheme);
 
+  const nodes = useDiagramStore((s) => s.nodes);
+  const tidyLayout = useDiagramStore((s) => s.tidyLayout);
+  const sendWs = useCollabStore((s) => s.sendWs);
+  const { fitView } = useReactFlow();
+
+  const handleTidy = useCallback(() => {
+    const positioned = tidyLayout();
+    if (positioned.length) sendWs?.("commit_positions", { nodes: positioned.map((n) => ({ id: n.id, position: n.position })) });
+    setTimeout(() => fitView({ duration: 400, padding: 0.15 }), 50);
+  }, [tidyLayout, sendWs, fitView]);
+
   const isDark =
     theme === "dark" ||
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -365,14 +378,30 @@ export default function HamburgerMenu({ shareToken = null }) {
 
           <div className="h-px bg-gray-200/70 dark:bg-zinc-700/70 mx-1" />
 
+          {/* Tidy layout */}
+          <button
+            onClick={handleTidy}
+            disabled={!nodes.length}
+            className={ROW + " disabled:opacity-40 justify-between"}
+          >
+            <span className="flex items-center gap-3">
+              <LayoutGrid size={15} className={ICON} />
+              Tidy layout
+            </span>
+            <kbd className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono tracking-tight">⌃⇧F</kbd>
+          </button>
+
           {/* History */}
           <button
             onClick={toggleHistory}
             disabled={!diagramId}
-            className={ROW + ` disabled:opacity-40 ${isHistoryOpen ? "bg-blue-50 dark:bg-blue-950/40 text-blue-500" : ""}`}
+            className={ROW + ` disabled:opacity-40 justify-between ${isHistoryOpen ? "bg-blue-50 dark:bg-blue-950/40 text-blue-500" : ""}`}
           >
-            <History size={15} className={isHistoryOpen ? "text-blue-500 shrink-0" : ICON} />
-            <span>Version history</span>
+            <span className="flex items-center gap-3">
+              <History size={15} className={isHistoryOpen ? "text-blue-500 shrink-0" : ICON} />
+              Version history
+            </span>
+            <kbd className="text-[10px] text-gray-400 dark:text-zinc-500 font-mono tracking-tight">⌃H</kbd>
           </button>
 
           {/* Theme */}
